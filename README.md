@@ -38,7 +38,7 @@ Requisitos: **Node.js 26**, **Docker Desktop** y Git. Comandos para PowerShell, 
 4. Instalar el backend, aplicar las migraciones y cargar los datos de ejemplo:
 
    ```powershell
-   npm --prefix backend ci; npm --prefix backend exec prisma migrate deploy; npm --prefix backend run seed
+   npm --prefix backend ci; npm --prefix backend run db:migrate; npm --prefix backend run seed
    ```
 
 5. Arrancar la API (http://localhost:3000/api/docs):

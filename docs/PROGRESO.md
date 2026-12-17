@@ -84,7 +84,7 @@ aws configure sso
 La primera corrida de Playwright, antes de aislarla en la base de pruebas, dejó datos de prueba en la base de **desarrollo** (48 categorías "E2E …", 48 productos "E2E-…" y 61 clientes). No los borro porque es borrar datos. Si quieres la base limpia para el video, esto la recrea desde cero con la semilla (borra todo lo que haya en la base local de desarrollo):
 
 ```powershell
-docker compose down -v; docker compose up -d; npm --prefix backend exec prisma migrate deploy; npm --prefix backend run seed
+docker compose down -v; docker compose up -d; npm --prefix backend run db:migrate; npm --prefix backend run seed
 ```
 
 ## Fase 5: AWS (preparación, 2026-12-17)

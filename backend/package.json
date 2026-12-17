@@ -25,7 +25,8 @@
     "postinstall": "prisma generate",
     "prebuild": "prisma generate",
     "start:e2e": "prisma migrate deploy && prisma db seed && node dist/src/main.js",
-    "test:api": "node scripts/newman.mjs"
+    "test:api": "node scripts/newman.mjs",
+    "db:migrate": "prisma migrate deploy"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.2",
