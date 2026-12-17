@@ -1,0 +1,296 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  StockPyme (ACA Ingenieria Web). CloudFront -> S3 privado (React) y /api/* -> EC2 (NestJS en
+  Docker) -> RDS PostgreSQL privado. Pensado para la VPC por defecto de us-east-1, sin NAT,
+  balanceador ni Multi-AZ. Etiquetas: se aplican con --tags Project=aca-stockpyme al desplegar.
+
+Parameters:
+  RepoUrl:
+    Type: String
+    Description: URL HTTPS del repositorio publico en GitHub (la instancia lo clona).
+  RepoBranch:
+    Type: String
+    Default: main
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC por defecto.
+  InstanceSubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Subred publica (de la VPC por defecto) donde se ofrece el tipo de instancia.
+  DbSubnetIds:
+    Type: List<AWS::EC2::Subnet::Id>
+    Description: Al menos dos subredes en zonas distintas (requisito de RDS, aunque no sea Multi-AZ).
+  CloudFrontPrefixListId:
+    Type: String
+    Description: Id de la lista de prefijos administrada com.amazonaws.global.cloudfront.origin-facing.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small]
+  DbInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+    AllowedValues: [db.t4g.micro, db.t3.micro]
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+  ParamPath:
+    Type: String
+    Default: /aca-stockpyme
+    Description: Ruta de los secretos en SSM Parameter Store (los crea 02-secretos.ps1).
+
+Rules:
+  SoloUsEast1:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', us-east-1]
+        AssertDescription: El nombre DNS del origen EC2 se arma con el formato de us-east-1.
+
+Resources:
+  # ---------- Red: grupos de seguridad ----------
+  ApiSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: API StockPyme - solo trafico desde CloudFront, sin SSH
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: Puerto de la API solo desde los servidores de origen de CloudFront
+          IpProtocol: tcp
+          FromPort: 3000
+          ToPort: 3000
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+
+  DbSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: RDS StockPyme - PostgreSQL solo desde la API
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - Description: PostgreSQL solo desde el grupo de la instancia EC2
+          IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          SourceSecurityGroupId: !Ref ApiSecurityGroup
+
+  # ---------- Base de datos ----------
+  DbSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Subredes de la VPC por defecto para RDS StockPyme
+      SubnetIds: !Ref DbSubnetIds
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    # Proyecto academico: al eliminar la pila se borra la base (sin instantanea que cueste almacenamiento).
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: postgres
+      EngineVersion: '17'
+      DBInstanceClass: !Ref DbInstanceClass
+      AllocatedStorage: '20'
+      StorageType: gp3
+      StorageEncrypted: true
+      MultiAZ: false
+      PubliclyAccessible: false
+      DBName: stockpyme
+      MasterUsername: stockpyme
+      MasterUserPassword: !Sub '{{resolve:ssm-secure:${ParamPath}/db-password}}'
+      DBSubnetGroupName: !Ref DbSubnetGroup
+      VPCSecurityGroups: [!Ref DbSecurityGroup]
+      BackupRetentionPeriod: 1
+      EnablePerformanceInsights: false
+      AutoMinorVersionUpgrade: true
+      DeletionProtection: false
+
+  # ---------- Rol de la instancia: SSM y lectura de sus secretos ----------
+  InstanceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        # Administracion por Session Manager y Run Command (sin SSH).
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: leer-secretos-stockpyme
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${ParamPath}/*
+              - Effect: Allow
+                Action: kms:Decrypt
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    kms:ViaService: !Sub ssm.${AWS::Region}.amazonaws.com
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref InstanceRole]
+
+  # ---------- Computo ----------
+  ApiInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref InstanceSubnetId
+      SecurityGroupIds: [!Ref ApiSecurityGroup]
+      IamInstanceProfile: !Ref InstanceProfile
+      MetadataOptions:
+        HttpTokens: required
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 20
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y docker git
+          systemctl enable --now docker
+          # 2 GB de swap: la instancia tiene 1 GB de RAM y construye la imagen de Node.
+          if [ ! -f /swapfile ]; then
+            dd if=/dev/zero of=/swapfile bs=1M count=2048
+            chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+            echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+          fi
+          cat > /etc/stockpyme.conf <<'EOF'
+          REPO_URL=${RepoUrl}
+          BRANCH=${RepoBranch}
+          DB_HOST=${Database.Endpoint.Address}
+          AWS_REGION=${AWS::Region}
+          PARAM_PATH=${ParamPath}
+          EOF
+          git clone --depth 1 --branch ${RepoBranch} ${RepoUrl} /opt/stockpyme
+          bash /opt/stockpyme/infra/ec2/deploy.sh > /var/log/stockpyme-deploy.log 2>&1
+
+  # IP fija: si la instancia se detiene y arranca, CloudFront sigue apuntando al mismo origen.
+  ApiEip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      InstanceId: !Ref ApiInstance
+
+  # ---------- Frontend: bucket privado ----------
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: SoloCloudFrontConOAC
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub ${WebBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}
+
+  WebOac:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web-oac
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Rutas de React (/productos, /pedidos/3...) -> index.html. Solo en el comportamiento
+  # por defecto (S3): las respuestas 401/403/404 de /api/* llegan intactas al navegador.
+  SpaRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub ${AWS::StackName}-spa-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Reescribe rutas de la SPA a /index.html
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var last = request.uri.split('/').pop();
+          if (last.indexOf('.') === -1) {
+            request.uri = '/index.html';
+          }
+          return request;
+        }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: StockPyme
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        ViewerCertificate: { CloudFrontDefaultCertificate: true }
+        Origins:
+          - Id: web
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOac.Id
+            S3OriginConfig: { OriginAccessIdentity: '' }
+          - Id: api
+            # Nombre DNS publico de la IP elastica (formato de us-east-1).
+            DomainName: !Join ['', ['ec2-', !Join ['-', !Split ['.', !Ref ApiEip]], '.compute-1.amazonaws.com']]
+            CustomOriginConfig:
+              HTTPPort: 3000
+              # Limitacion conocida: CloudFront -> EC2 va por HTTP (no hay dominio propio para TLS).
+              OriginProtocolPolicy: http-only
+        DefaultCacheBehavior:
+          TargetOriginId: web
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SpaRewriteFunction.FunctionMetadata.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: api
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+            # Reenvia todas las cabeceras del navegador (incluida Authorization) menos Host.
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+
+Outputs:
+  SiteUrl:
+    Value: !Sub https://${Distribution.DomainName}
+  DistributionId:
+    Value: !Ref Distribution
+  BucketName:
+    Value: !Ref WebBucket
+  InstanceId:
+    Value: !Ref ApiInstance
+  DbEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
