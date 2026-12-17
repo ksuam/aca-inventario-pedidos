@@ -8,9 +8,9 @@
 |---|---|---|
 | 0. Entorno | Hecha con pendientes de Kevin | Faltan GitHub CLI y AWS CLI (ver abajo) |
 | 1. Arquitectura | Hecha | `docs/arquitectura/ARQUITECTURA.md` |
-| 2. Backend | Hecha | 52 pruebas en verde (25 unitarias, 27 de integración con PostgreSQL) |
-| 3. Frontend | En curso | |
-| 4. QA | Pendiente | |
+| 2. Backend | Hecha | 53 pruebas en verde (25 unitarias, 28 de integración con PostgreSQL) |
+| 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
+| 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI escrito, sin ejecutar hasta que exista el repositorio remoto |
 | 5. AWS | Bloqueada | Requiere AWS CLI, inicio de sesión y aprobación de recursos |
 | 6. Informe y sustentación | Pendiente | |
 
@@ -61,6 +61,32 @@ aws configure sso
 - Imagen Docker `backend/Dockerfile` probada contra la base local (`/health` 200, migraciones aplicadas).
 - Usuarios semilla: `admin@stockpyme.test` y `vendedor@stockpyme.test`; sus contraseñas están solo en `backend/.env` (generadas al azar, fuera de Git).
 
+## Fase 3: frontend (2026-12-17)
+
+- React 19 + Vite + TypeScript estricto + Tailwind 4, React Router, TanStack Query, React Hook Form + Zod.
+- Vistas: login, panel, productos (lista, formulario, detalle con movimientos), categorías, clientes, pedidos (lista, formulario, detalle con acciones por estado).
+- Comprobado en el navegador: validación del login, panel con datos, pedido nuevo con aviso de stock, 409 de stock insuficiente mostrado al usuario y vista móvil de 375 px.
+- Comandos (desde `frontend/`): `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`.
+
+## Fase 4: QA (2026-12-17)
+
+- Matriz requisito → prueba y evidencias reales: [`docs/pruebas/MATRIZ-PRUEBAS.md`](pruebas/MATRIZ-PRUEBAS.md).
+- Backend (Jest): **53/53** (25 unitarias + 28 de integración con PostgreSQL real).
+- Postman/Newman: **30 peticiones, 69 aserciones, 0 fallos** (`npm --prefix backend run test:api`).
+- Playwright: **27/27** (9 escenarios × 375, 768 y 1440 px) con Edge local (`npm --prefix frontend run test:e2e`).
+- CI (`.github/workflows/ci.yml`): job del backend (lint, build, Jest, Newman) y job del frontend (lint, tipos, build, Playwright con Chromium). Validado como YAML y con los mismos comandos en local; **no se ha ejecutado en GitHub** porque el repositorio remoto aún no existe.
+- Errores que encontraron las pruebas y se corrigieron:
+  - El formulario de pedido solo ofrecía los primeros 100 clientes y productos (máximo por página de la API). Ahora carga todas las páginas.
+  - Vaciar el teléfono o el correo de un cliente no los borraba. Ahora se guarda `null`.
+
+### Pendiente de Kevin (fase 4)
+
+La primera corrida de Playwright, antes de aislarla en la base de pruebas, dejó datos de prueba en la base de **desarrollo** (48 categorías "E2E …", 48 productos "E2E-…" y 61 clientes). No los borro porque es borrar datos. Si quieres la base limpia para el video, esto la recrea desde cero con la semilla (borra todo lo que haya en la base local de desarrollo):
+
+```powershell
+docker compose down -v; docker compose up -d; npm --prefix backend exec prisma migrate deploy; npm --prefix backend run seed
+```
+
 ## Decisiones
 
 - **D-01** Monorepo con `frontend/`, `backend/`, `postman/`, `infra/` y `docs/`, según PROMPT.md.
@@ -78,10 +104,19 @@ aws configure sso
 - **D-14** Límite de login: 5 intentos por minuto e IP (429 después). Detrás de CloudFront se activa `TRUST_PROXY=true`.
 - **D-15** Imagen Docker con Node 26 (LTS activa); aplica `prisma migrate deploy` al arrancar.
 - **D-03** `docs/guia-aca.pdf` queda fuera de Git: es material institucional y el repositorio será público. Se conserva en local.
+- **D-16** Interfaz: no había páginas previas que seguir, así que el tema (colores, tipografía IBM Plex, radios) y las piezas compartidas (`src/components/ui`) se definieron desde cero, por la delegación de Kevin ("decide tú lo demás"). Todos los valores salen de `src/index.css`; el contraste de cada par de colores es de al menos 5,18:1 (calculado). La revisión de las vistas la hizo el mismo agente que las escribió, no un revisor aparte.
+- **D-17** El token JWT se guarda en `localStorage` (simple de explicar; la expiración es de 8 h y un 401 cierra la sesión). Alternativa más segura, si se pidiera: cookie `HttpOnly`.
+- **D-18** El estado de los listados (búsqueda, página, filtros) vive en la URL: se puede recargar o compartir la vista.
+- **D-19** Las pruebas nunca tocan la base de desarrollo: Jest y Playwright usan `stockpyme_test` y se niegan a correr si el nombre no termina en `_test`.
+- **D-20** Playwright usa el Edge instalado en Windows (sin descargar navegadores) y Chromium en CI. Prueba el build de producción servido con `vite preview`, con su propia API en el puerto 3100.
+- **D-21** En las pruebas automáticas el límite de login sube a 1000 intentos por minuto; el límite real (5) se probó a mano y Newman corre con él.
+- **D-22** Newman queda como dependencia de desarrollo del backend, con un script que lee las credenciales de `.env`. La colección no guarda contraseñas.
 
 ## Avisos conocidos
 
 - Prisma 7.10 con `pg` 8.23 muestra en las pruebas un aviso de obsolescencia (`client.query() when the client is already executing a query`). Viene del intérprete interno de Prisma en transacciones, no del código del proyecto; no afecta los resultados.
+- `npm audit` del backend: 3 avisos "high" por `effect` (ReDoS en `Schema.TemplateLiteral`), que llega a través de `@prisma/config`, la configuración de la CLI de Prisma (necesaria para `migrate deploy`). No procesa datos de los usuarios. La única corrección que ofrece npm es bajar a Prisma 6.12 (cambio mayor), así que no se aplicó; se revisará cuando salga una versión 7.x corregida. Newman 6.2.3 (la última) añade unos 20 avisos más en sus propias dependencias. Es solo de desarrollo: corre en local y en CI contra nuestra API y no va en la imagen de producción.
+- El build del frontend avisa que el paquete JS pesa 539 kB (164 kB comprimido). Funciona; dividirlo por rutas es una mejora posible.
 - La imagen Docker pesa unos 840 MB, sobre todo por la CLI de Prisma que aplica las migraciones. Es una optimización pendiente y no afecta el funcionamiento.
 
 ## Avisos sobre la guía frente a PROMPT.md
