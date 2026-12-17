@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.tfstate*
+.terraform/
+playwright-report/
+test-results/
+DATOS.md
+docs/guia-aca.pdf
