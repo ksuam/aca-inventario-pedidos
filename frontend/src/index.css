@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+/*
+ * Tema de StockPyme: el único lugar con colores, tipografía y radios.
+ * Las páginas usan estas variables por medio de clases de Tailwind
+ * (bg-brand-600, text-ink-muted...), nunca valores sueltos.
+ * Contraste comprobado (AA, texto normal >= 4.5:1):
+ *   ink #1c1917 sobre canvas #fafaf9  -> 16.7:1
+ *   ink-muted #57534e sobre blanco    -> 7.6:1
+ *   blanco sobre brand-600 #c2410c    -> 5.2:1
+ *   brand-700 #9a3412 sobre brand-50  -> 6.9:1
+ *   ok-700, warn-800, danger-700 e info-800 sobre su fondo -50 -> entre 5.2 y 7.1:1
+ */
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --color-canvas: #fafaf9;
+  --color-surface: #ffffff;
+  --color-line: #e7e5e4;
+  --color-line-strong: #d6d3d1;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+
+  /* Naranja de señalización: el acento de la marca */
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-500: #f97316;
+  --color-brand-600: #c2410c;
+  --color-brand-700: #9a3412;
+
+  --color-ok-50: #ecfdf5;
+  --color-ok-700: #047857;
+  --color-warn-50: #fffbeb;
+  --color-warn-800: #92400e;
+  --color-danger-50: #fef2f2;
+  --color-danger-700: #b91c1c;
+  --color-info-50: #f0f9ff;
+  --color-info-800: #075985;
+
+  --radius-control: 0.375rem;
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+  /* Foco visible y uniforme en todo lo que se puede usar con teclado */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-600;
+  }
+  ::selection {
+    @apply bg-brand-100;
+  }
+  dialog::backdrop {
+    background: rgb(28 25 23 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility num {
+  /* Cifras alineadas para montos y cantidades */
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
