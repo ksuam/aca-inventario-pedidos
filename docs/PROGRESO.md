@@ -12,7 +12,7 @@
 | 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
 | 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI escrito, sin ejecutar hasta que exista el repositorio remoto |
 | 5. AWS | Preparada, bloqueada | Plantilla y scripts listos en `infra/`; falta AWS CLI, inicio de sesión de Kevin, repositorio remoto y su aprobación de los recursos |
-| 6. Informe y sustentación | Pendiente | |
+| 6. Informe y sustentación | Hecha con pendientes | Informe PDF, guion, sustentación, checklist y README. Faltan las partes que dependen de AWS, el repositorio remoto, el video y la fecha (ver `docs/CHECKLIST.md`) |
 
 ## Fase 0: entorno (2026-12-17)
 
@@ -94,6 +94,14 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - Se corrigió antes de desplegar: la conexión TLS a RDS (el CA venía como archivo, no como texto) y la imagen ganó una etapa `seed` para crear los usuarios en la nube. Ambas imágenes se construyeron y probaron en local.
 - Orden para Kevin: instalar AWS CLI e iniciar sesión → crear el repositorio remoto → aprobar la lista de recursos → scripts `00` a `06`.
 
+## Fase 6: informe y sustentación (2026-12-17)
+
+- Informe: fuente en `docs/informe/INFORME.md`, PDF generado con `cd docs/informe/herramientas; npm ci; npm run build` (marked + Mermaid + Edge headless). Las tablas de pruebas salen de `MATRIZ-PRUEBAS.md` y el resumen de commits de `git log` en el momento de generar, así no se desactualizan. Lo pendiente queda resaltado en amarillo en el PDF.
+- `docs/GUION-VIDEO.md` (4:30, con plan B), `docs/SUSTENTACION.md` (recorrido de una petición, equivalencias con Spring Boot y Angular, 15 preguntas), `docs/CHECKLIST.md` y `README.md`.
+- Verificación del README con un clon limpio: falló el paso de migraciones (`npm --prefix backend exec prisma ...` no encuentra `prisma.config.ts` desde la raíz). Se corrigió con el script `db:migrate`, y la segunda vez funcionaron migraciones, semilla, `/health`, login de ADMIN y build del frontend. El clon y su base temporal se borraron.
+- Revisión de secretos en el historial: los valores de `backend/.env` no aparecen en ningún commit, y no hay claves de AWS, llaves privadas ni tokens de GitHub.
+- Capturas de móvil: se toman del tamaño de la pantalla (375 × 812) y no de la página entera, para que se lean en el PDF.
+
 ## Decisiones
 
 - **D-01** Monorepo con `frontend/`, `backend/`, `postman/`, `infra/` y `docs/`, según PROMPT.md.
@@ -122,6 +130,7 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - **D-25** Secretos en SSM Parameter Store estándar (sin costo) en lugar de Secrets Manager (cobra por secreto).
 - **D-26** IP elástica para que el origen de CloudFront no cambie si la instancia se reinicia; cuesta lo mismo que la IPv4 pública que tendría igual.
 - **D-27** El presupuesto mide el consumo bruto (sin créditos): con créditos incluidos marcaría 0 y nunca avisaría.
+- **D-28** El informe se escribe en Markdown y se genera el PDF con un script (no en Word): queda versionado, se regenera cuando lleguen las evidencias de la nube y las tablas no se copian a mano.
 - **D-22** Newman queda como dependencia de desarrollo del backend, con un script que lee las credenciales de `.env`. La colección no guarda contraseñas.
 
 ## Avisos conocidos
