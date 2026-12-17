@@ -7,12 +7,12 @@ Los resultados salen de ejecuciones guardadas en [`evidencias/`](evidencias/); n
 
 | Nivel | Herramienta | Qué prueba | Cantidad | Resultado | Evidencia |
 |---|---|---|---|---|---|
-| Unitarias | Jest + ts-jest | Reglas puras: máquina de estados, total, stock, roles, filtro de errores | 25 pruebas en 4 suites | 25/25 ok | [`jest-backend.txt`](evidencias/jest-backend.txt) |
-| Integración | Jest + Supertest + PostgreSQL real (`stockpyme_test`) | API completa: auth, roles, CRUD, pedidos, concurrencia, CHECK | 27 pruebas en 2 suites | 27/27 ok | [`jest-backend.txt`](evidencias/jest-backend.txt) |
+| Unitarias | Jest + ts-jest | Reglas puras: máquina de estados, total, stock, roles, filtro de errores, conexión TLS | 28 pruebas en 5 suites | 28/28 ok | [`jest-backend.txt`](evidencias/jest-backend.txt) |
+| Integración | Jest + Supertest + PostgreSQL real (`stockpyme_test`) | API completa: auth, roles, CRUD, pedidos, concurrencia, CHECK | 28 pruebas en 2 suites | 28/28 ok | [`jest-backend.txt`](evidencias/jest-backend.txt) |
 | API (caja negra) | Postman + Newman | 30 peticiones GET/POST/PATCH/DELETE con errores 400/401/403/404/409 | 30 peticiones, 69 aserciones | 69/69 ok | [`newman-local.txt`](evidencias/newman-local.txt) |
 | Extremo a extremo | Playwright (Edge) | Login, validación de formularios, flujo de pedido, permisos | 9 escenarios × 3 tamaños = 27 | 27/27 ok | [`playwright-local.txt`](evidencias/playwright-local.txt) |
 
-Total: **52 pruebas de backend + 30 peticiones Postman + 27 pruebas de interfaz**, sin fallos.
+Total: **56 pruebas de backend + 30 peticiones Postman + 27 pruebas de interfaz**, sin fallos.
 
 Cómo repetirlas (requiere `docker compose up -d` y `backend/.env`):
 
@@ -50,6 +50,7 @@ Abreviaturas: **U** unitaria, **I** integración (Jest + Supertest), **P** Postm
 | RF-03 | Producto con historial se desactiva | I, P | `DELETE /products/:id` | 200 `action: deactivated` | ok |
 | RF-03 | Producto inexistente / id no numérico | I, P | `/products/999999`, `/customers/abc` | 404 / 400 | ok |
 | RF-04 | Documento de cliente duplicado | I, E | Documento existente | 409; la interfaz lo muestra junto al campo | ok |
+| RF-04 | Vaciar un campo opcional del cliente lo borra | I | `PATCH` con `phone: ""` | `phone: null` | ok |
 | RF-05 | El servidor fija precio y total | I, P, E | 3 × $13.000 | `unitPrice` 13000, total 39000 | ok |
 | RF-05 | Total o precio enviado por el cliente | I, P | Campo `total` | 400 | ok |
 | RF-05 | Solo se edita o borra un pedido PENDIENTE | U, I, P | `PATCH`/`DELETE` sobre CONFIRMADO | 409 | ok |
@@ -71,6 +72,7 @@ Abreviaturas: **U** unitaria, **I** integración (Jest + Supertest), **P** Postm
 | RNF-02 | Autorización en la API, no solo en la interfaz | U, I, P, E | VENDEDOR crea categoría/producto o abre `/productos/nuevo` | 403 en la API; la interfaz oculta el botón y redirige | ok |
 | RNF-03 | `CHECK (stock >= 0)` en la base | I | `UPDATE` directo a −1 | La base lo rechaza | ok |
 | RNF-03 | Dinero exacto | U, P | 3 × 0,10 + 0,20 (en coma flotante daría 0,5000000000000001); precio `12500.50` | Aritmética decimal; JSON `"12500.5"` | ok |
+| RNF-01 | Conexión TLS a la base en la nube | U | `DATABASE_SSL=true` con `sslmode` en la URL | Se valida con el CA de AWS; sin archivo de CA la API no arranca | ok |
 | RNF-04 | Sin cambios parciales | I | Pedido con un ítem sin stock | Ningún ítem descontado | ok |
 | RNF-05 | Responsive 375 / 768 / 1440 | E | 9 escenarios en cada tamaño | Sin desbordamiento horizontal; tabla en escritorio, tarjetas en móvil | ok |
 | RNF-06 | Accesibilidad básica | E | Pruebas que buscan por rol y etiqueta (`getByRole`, `getByLabel`) | Los controles tienen nombre accesible y `aria-invalid` en errores | ok |

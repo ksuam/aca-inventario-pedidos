@@ -8,7 +8,7 @@
 |---|---|---|
 | 0. Entorno | Hecha con pendientes de Kevin | Faltan GitHub CLI y AWS CLI (ver abajo) |
 | 1. Arquitectura | Hecha | `docs/arquitectura/ARQUITECTURA.md` |
-| 2. Backend | Hecha | 53 pruebas en verde (25 unitarias, 28 de integración con PostgreSQL) |
+| 2. Backend | Hecha | 56 pruebas en verde (28 unitarias, 28 de integración con PostgreSQL) |
 | 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
 | 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI escrito, sin ejecutar hasta que exista el repositorio remoto |
 | 5. AWS | Preparada, bloqueada | Plantilla y scripts listos en `infra/`; falta AWS CLI, inicio de sesión de Kevin, repositorio remoto y su aprobación de los recursos |
@@ -57,7 +57,7 @@ aws configure sso
 
 - NestJS 12.7 + Prisma 7.10 + PostgreSQL 17. API en `/api/v1`, Swagger en `/api/docs`.
 - Comandos (desde `backend/`): `npm run lint`, `npm run build`, `npm test` (requiere `docker compose up -d`).
-- Resultado de la última ejecución: lint sin errores, build correcto, **6 suites, 52 pruebas en verde**.
+- Al cerrar la fase 2: lint sin errores, build correcto, **6 suites, 52 pruebas en verde** (hoy son 56; ver fase 4).
 - Imagen Docker `backend/Dockerfile` probada contra la base local (`/health` 200, migraciones aplicadas).
 - Usuarios semilla: `admin@stockpyme.test` y `vendedor@stockpyme.test`; sus contraseñas están solo en `backend/.env` (generadas al azar, fuera de Git).
 
@@ -71,7 +71,7 @@ aws configure sso
 ## Fase 4: QA (2026-12-17)
 
 - Matriz requisito → prueba y evidencias reales: [`docs/pruebas/MATRIZ-PRUEBAS.md`](pruebas/MATRIZ-PRUEBAS.md).
-- Backend (Jest): **53/53** (25 unitarias + 28 de integración con PostgreSQL real).
+- Backend (Jest): **56/56** (28 unitarias + 28 de integración con PostgreSQL real).
 - Postman/Newman: **30 peticiones, 69 aserciones, 0 fallos** (`npm --prefix backend run test:api`).
 - Playwright: **27/27** (9 escenarios × 375, 768 y 1440 px) con Edge local (`npm --prefix frontend run test:e2e`).
 - CI (`.github/workflows/ci.yml`): job del backend (lint, build, Jest, Newman) y job del frontend (lint, tipos, build, Playwright con Chromium). Validado como YAML y con los mismos comandos en local; **no se ha ejecutado en GitHub** porque el repositorio remoto aún no existe.
