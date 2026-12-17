@@ -1,0 +1,45 @@
+/* Estilos de impresión del informe (A4). */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: #1c1917;
+  margin: 0;
+}
+h1, h2, h3 { line-height: 1.25; color: #111; }
+h2 {
+  font-size: 16pt;
+  margin-top: 0;
+  padding-bottom: 4px;
+  border-bottom: 2px solid #c2410c;
+  break-before: page;
+}
+h3 { font-size: 12pt; margin-top: 18px; break-after: avoid; }
+p, li { orphans: 3; widows: 3; }
+code { font-family: Consolas, 'Courier New', monospace; font-size: 9pt; background: #f5f5f4; padding: 0 3px; border-radius: 3px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0 14px; font-size: 8.8pt; break-inside: auto; }
+tr { break-inside: avoid; }
+th, td { border: 1px solid #d6d3d1; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #f5f5f4; }
+.mermaid { text-align: center; margin: 12px 0; break-inside: avoid; }
+.mermaid svg { max-width: 100%; max-height: 120mm; height: auto; }
+figure { margin: 12px 0; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 150mm; border: 1px solid #d6d3d1; }
+figure img.media { max-height: 165mm; }
+figcaption { font-size: 9pt; color: #57534e; margin-top: 4px; }
+.fila { display: flex; gap: 16px; justify-content: center; break-inside: avoid; }
+.fila figure { flex: 1; margin: 0; }
+.fila img { max-height: 160mm; }
+
+/* Portada */
+.portada { text-align: center; padding-top: 30mm; }
+.portada .institucion { font-size: 14pt; font-weight: 600; margin: 0; }
+.portada .actividad { font-size: 12pt; margin: 4px 0 40mm; color: #57534e; }
+.portada .titulo { font-size: 32pt; color: #c2410c; margin: 0 0 8px; border: 0; }
+.portada .subtitulo { font-size: 12pt; margin: 0 0 40mm; color: #44403c; }
+.portada table { width: 75%; margin: 0 auto; font-size: 10.5pt; }
+.portada th { display: none; }
+.portada td { border: 0; border-bottom: 1px solid #e7e5e4; padding: 6px 8px; }
+
+.pie { font-size: 8.5pt; color: #78716c; text-align: center; }
+mark { background: #fef3c7; color: #78350f; padding: 0 2px; }

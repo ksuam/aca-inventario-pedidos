@@ -9,7 +9,8 @@ const OUT = '../docs/informe/capturas';
 async function shot(page: Page, project: string, name: string) {
   await page.waitForLoadState('networkidle');
   await expect(page.getByText(/^Cargando/)).toHaveCount(0);
-  await page.screenshot({ path: `${OUT}/${project}-${name}.png`, fullPage: true });
+  // En móvil se captura solo la pantalla (375 x 812), como la ve el teléfono; en el resto, la página entera.
+  await page.screenshot({ path: `${OUT}/${project}-${name}.png`, fullPage: !project.startsWith('movil') });
 }
 
 test('capturas de la interfaz', async ({ page }, info) => {

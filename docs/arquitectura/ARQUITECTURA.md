@@ -97,7 +97,7 @@ flowchart LR
 | Contenedor | Tecnología | Responsabilidad |
 |---|---|---|
 | SPA | React 19, Vite, TypeScript, Tailwind | Interfaz, validación en cliente, consumo de la API |
-| API | NestJS 12, Prisma 7, Node 24 en Docker | Reglas de negocio, autenticación, autorización, validación |
+| API | NestJS 12, Prisma 7, Node 26 en Docker | Reglas de negocio, autenticación, autorización, validación |
 | Base de datos | PostgreSQL 17 (RDS) | Persistencia e integridad (`CHECK`, `UNIQUE`, claves foráneas) |
 | CDN | CloudFront | HTTPS, un solo dominio para SPA y API |
 
@@ -245,7 +245,7 @@ Kevin trabaja habitualmente con Angular y Spring Boot. El stack pedido es React 
 
 | Capa | Elección | Versión | Por qué | Equivalente que Kevin conoce |
 |---|---|---|---|---|
-| Frontend | React + Vite + TypeScript | 19.3 / 8.4 / 6.0 | Librería de componentes más usada; Vite compila rápido | Angular + Angular CLI |
+| Frontend | React + Vite + TypeScript | 19.3 / 8.4 / 7.0 | Librería de componentes más usada; Vite compila rápido | Angular + Angular CLI |
 | Estilos | Tailwind CSS | 4.3 | Utilidades, diseño responsive sin CSS suelto | Angular Material / Bootstrap |
 | Rutas | React Router | 8.5 | Enrutamiento declarativo y rutas protegidas | Angular Router + guards |
 | Estado servidor | TanStack Query | 5.108 | Caché, reintentos y estados de carga/error | Servicios + RxJS |
@@ -261,7 +261,7 @@ Kevin trabaja habitualmente con Angular y Spring Boot. El stack pedido es React 
 | CI | GitHub Actions | — | Integrado con el repositorio | — |
 | Nube | AWS (CloudFront, S3, EC2, RDS) | — | Capa gratuita con créditos para cuentas nuevas | — |
 
-Versiones consultadas en el registro de npm el 2026-12-17. Se usa TypeScript 6.0 y no 7.0 porque ts-jest (`<7`) y typescript-eslint (`<6.1`) aún no admiten la 7. Prisma 7.10.1 es la última estable (la etiqueta `latest` de npm apunta a 8.0.0-rc, que es candidata).
+Versiones consultadas en el registro de npm el 2026-12-17. En el backend se usa TypeScript 6.0 y no 7.0 porque ts-jest (`<7`) y typescript-eslint (`<6.1`) aún no admiten la 7. Prisma 7.10.1 es la última estable (la etiqueta `latest` de npm apunta a 8.0.0-rc, que es candidata).
 
 ## 8. Matriz de roles del equipo
 
