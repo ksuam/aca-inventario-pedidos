@@ -11,7 +11,7 @@
 | 2. Backend | Hecha | 53 pruebas en verde (25 unitarias, 28 de integración con PostgreSQL) |
 | 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
 | 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI escrito, sin ejecutar hasta que exista el repositorio remoto |
-| 5. AWS | Bloqueada | Requiere AWS CLI, inicio de sesión y aprobación de recursos |
+| 5. AWS | Preparada, bloqueada | Plantilla y scripts listos en `infra/`; falta AWS CLI, inicio de sesión de Kevin, repositorio remoto y su aprobación de los recursos |
 | 6. Informe y sustentación | Pendiente | |
 
 ## Fase 0: entorno (2026-12-17)
@@ -87,6 +87,13 @@ La primera corrida de Playwright, antes de aislarla en la base de pruebas, dejó
 docker compose down -v; docker compose up -d; npm --prefix backend exec prisma migrate deploy; npm --prefix backend run seed
 ```
 
+## Fase 5: AWS (preparación, 2026-12-17)
+
+- Nada creado en AWS. Detalle de recursos, costo estimado (≈ 27 USD/mes de créditos, ≈ 0,90 USD/día), riesgos y enlaces: [`docs/aws/AWS.md`](aws/AWS.md).
+- Plantilla `infra/cloudformation/stockpyme.yaml` validada con `cfn-lint` 1.63; scripts `infra/aws/*.ps1` revisados con el analizador de PowerShell (no ejecutados).
+- Se corrigió antes de desplegar: la conexión TLS a RDS (el CA venía como archivo, no como texto) y la imagen ganó una etapa `seed` para crear los usuarios en la nube. Ambas imágenes se construyeron y probaron en local.
+- Orden para Kevin: instalar AWS CLI e iniciar sesión → crear el repositorio remoto → aprobar la lista de recursos → scripts `00` a `06`.
+
 ## Decisiones
 
 - **D-01** Monorepo con `frontend/`, `backend/`, `postman/`, `infra/` y `docs/`, según PROMPT.md.
@@ -110,6 +117,11 @@ docker compose down -v; docker compose up -d; npm --prefix backend exec prisma m
 - **D-19** Las pruebas nunca tocan la base de desarrollo: Jest y Playwright usan `stockpyme_test` y se niegan a correr si el nombre no termina en `_test`.
 - **D-20** Playwright usa el Edge instalado en Windows (sin descargar navegadores) y Chromium en CI. Prueba el build de producción servido con `vite preview`, con su propia API en el puerto 3100.
 - **D-21** En las pruebas automáticas el límite de login sube a 1000 intentos por minuto; el límite real (5) se probó a mano y Newman corre con él.
+- **D-23** Infraestructura en una sola plantilla de CloudFormation (gratis, se borra con un comando) en lugar de Terraform: no requiere instalar nada más ni guardar estado.
+- **D-24** La API se construye en la propia EC2 desde el repositorio público (sin ECR): una pieza menos que configurar y pagar.
+- **D-25** Secretos en SSM Parameter Store estándar (sin costo) en lugar de Secrets Manager (cobra por secreto).
+- **D-26** IP elástica para que el origen de CloudFront no cambie si la instancia se reinicia; cuesta lo mismo que la IPv4 pública que tendría igual.
+- **D-27** El presupuesto mide el consumo bruto (sin créditos): con créditos incluidos marcaría 0 y nunca avisaría.
 - **D-22** Newman queda como dependencia de desarrollo del backend, con un script que lee las credenciales de `.env`. La colección no guarda contraseñas.
 
 ## Avisos conocidos
