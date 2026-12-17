@@ -1,0 +1,33 @@
+# npx playwright test — 2026-12-17 11:45 -0500 — Edge local (channel msedge), API sobre stockpyme_test
+
+Running 27 tests using 1 worker
+
+  ok  1 [escritorio-1440] › e2e\auth.spec.ts:5:3 › Inicio de sesión › valida los campos en el cliente antes de llamar a la API (1.4s)
+  ok  2 [escritorio-1440] › e2e\auth.spec.ts:23:3 › Inicio de sesión › credenciales incorrectas muestran el error de la API (731ms)
+  ok  3 [escritorio-1440] › e2e\auth.spec.ts:31:3 › Inicio de sesión › inicia sesión, muestra el panel y cierra sesión (956ms)
+  ok  4 [escritorio-1440] › e2e\orders.spec.ts:23:3 › Flujo completo de pedido › crear, confirmar (descuenta stock), entregar (1.3s)
+  ok  5 [escritorio-1440] › e2e\orders.spec.ts:44:3 › Flujo completo de pedido › stock insuficiente: muestra el 409 y el pedido sigue pendiente sin cambios (988ms)
+  ok  6 [escritorio-1440] › e2e\orders.spec.ts:58:3 › Flujo completo de pedido › cancelar un pedido confirmado devuelve el stock (1.0s)
+  ok  7 [escritorio-1440] › e2e\permissions-forms.spec.ts:5:3 › Permisos por rol › VENDEDOR no ve acciones de administrador y la API le responde 403 (713ms)
+  ok  8 [escritorio-1440] › e2e\permissions-forms.spec.ts:23:3 › Validación de formularios › formulario de producto: mensajes claros antes de enviar (686ms)
+  ok  9 [escritorio-1440] › e2e\permissions-forms.spec.ts:40:3 › Validación de formularios › cliente con documento repetido: el 409 de la API aparece junto al campo (726ms)
+  ok 10 [tableta-768] › e2e\auth.spec.ts:5:3 › Inicio de sesión › valida los campos en el cliente antes de llamar a la API (690ms)
+  ok 11 [tableta-768] › e2e\auth.spec.ts:23:3 › Inicio de sesión › credenciales incorrectas muestran el error de la API (511ms)
+  ok 12 [tableta-768] › e2e\auth.spec.ts:31:3 › Inicio de sesión › inicia sesión, muestra el panel y cierra sesión (641ms)
+  ok 13 [tableta-768] › e2e\orders.spec.ts:23:3 › Flujo completo de pedido › crear, confirmar (descuenta stock), entregar (1.1s)
+  ok 14 [tableta-768] › e2e\orders.spec.ts:44:3 › Flujo completo de pedido › stock insuficiente: muestra el 409 y el pedido sigue pendiente sin cambios (930ms)
+  ok 15 [tableta-768] › e2e\orders.spec.ts:58:3 › Flujo completo de pedido › cancelar un pedido confirmado devuelve el stock (1.1s)
+  ok 16 [tableta-768] › e2e\permissions-forms.spec.ts:5:3 › Permisos por rol › VENDEDOR no ve acciones de administrador y la API le responde 403 (770ms)
+  ok 17 [tableta-768] › e2e\permissions-forms.spec.ts:23:3 › Validación de formularios › formulario de producto: mensajes claros antes de enviar (750ms)
+  ok 18 [tableta-768] › e2e\permissions-forms.spec.ts:40:3 › Validación de formularios › cliente con documento repetido: el 409 de la API aparece junto al campo (929ms)
+  ok 19 [movil-375] › e2e\auth.spec.ts:5:3 › Inicio de sesión › valida los campos en el cliente antes de llamar a la API (1.4s)
+  ok 20 [movil-375] › e2e\auth.spec.ts:23:3 › Inicio de sesión › credenciales incorrectas muestran el error de la API (786ms)
+  ok 21 [movil-375] › e2e\auth.spec.ts:31:3 › Inicio de sesión › inicia sesión, muestra el panel y cierra sesión (782ms)
+  ok 22 [movil-375] › e2e\orders.spec.ts:23:3 › Flujo completo de pedido › crear, confirmar (descuenta stock), entregar (1.2s)
+  ok 23 [movil-375] › e2e\orders.spec.ts:44:3 › Flujo completo de pedido › stock insuficiente: muestra el 409 y el pedido sigue pendiente sin cambios (931ms)
+  ok 24 [movil-375] › e2e\orders.spec.ts:58:3 › Flujo completo de pedido › cancelar un pedido confirmado devuelve el stock (1.2s)
+  ok 25 [movil-375] › e2e\permissions-forms.spec.ts:5:3 › Permisos por rol › VENDEDOR no ve acciones de administrador y la API le responde 403 (747ms)
+  ok 26 [movil-375] › e2e\permissions-forms.spec.ts:23:3 › Validación de formularios › formulario de producto: mensajes claros antes de enviar (733ms)
+  ok 27 [movil-375] › e2e\permissions-forms.spec.ts:40:3 › Validación de formularios › cliente con documento repetido: el 409 de la API aparece junto al campo (834ms)
+
+  27 passed (38.0s)

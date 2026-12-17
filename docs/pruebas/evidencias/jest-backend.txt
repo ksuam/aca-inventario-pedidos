@@ -1,0 +1,66 @@
+# Backend (Jest) — 2026-12-17T16:50:50.840Z — 52/52 pruebas, 6/6 suites
+
+## test/orders.e2e-spec.ts — passed
+- [ok] Pedidos y stock (integración con PostgreSQL) › crea un pedido PENDIENTE con precios y total calculados por el servidor
+- [ok] Pedidos y stock (integración con PostgreSQL) › rechaza con 400 un total o precio enviado por el cliente
+- [ok] Pedidos y stock (integración con PostgreSQL) › confirmar descuenta el stock y registra movimientos SALIDA en la misma transacción
+- [ok] Pedidos y stock (integración con PostgreSQL) › stock insuficiente: responde 409 y no deja cambios parciales
+- [ok] Pedidos y stock (integración con PostgreSQL) › confirmaciones simultáneas de pedidos distintos nunca dejan stock negativo
+- [ok] Pedidos y stock (integración con PostgreSQL) › confirmar dos veces el mismo pedido a la vez descuenta una sola vez
+- [ok] Pedidos y stock (integración con PostgreSQL) › cancelar un pedido CONFIRMADO devuelve las existencias con movimientos ENTRADA
+- [ok] Pedidos y stock (integración con PostgreSQL) › cancelar un pedido PENDIENTE no toca el stock
+- [ok] Pedidos y stock (integración con PostgreSQL) › transiciones no permitidas responden 409
+- [ok] Pedidos y stock (integración con PostgreSQL) › solo se edita o elimina un pedido PENDIENTE
+- [ok] Pedidos y stock (integración con PostgreSQL) › un producto repetido en el pedido responde 400
+- [ok] Pedidos y stock (integración con PostgreSQL) › movimiento manual: SALIDA mayor al stock responde 409; AJUSTE negativo descuenta
+- [ok] Pedidos y stock (integración con PostgreSQL) › la base rechaza stock negativo aunque el código lo intente (CHECK stock >= 0)
+
+## test/api.e2e-spec.ts — passed
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › autenticación › login correcto devuelve token y /auth/me el usuario
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › autenticación › contraseña incorrecta responde 401 con mensaje genérico
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › autenticación › sin token o con token alterado responde 401
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › autenticación › /health es público y comprueba la base
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › permisos por rol › VENDEDOR no puede crear productos, categorías ni movimientos (403)
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › permisos por rol › VENDEDOR sí puede consultar productos y gestionar clientes
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › categorías › CRUD completo y 409 al eliminar una categoría con productos
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › productos › crear con stock inicial registra un movimiento ENTRADA
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › productos › editar el stock directamente responde 400
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › productos › validación: precio con 3 decimales y SKU inválido responden 400 con detalle
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › productos › eliminar un producto con historial lo desactiva; sin historial lo borra
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › productos › listado con paginación, búsqueda y filtro de stock bajo
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › clientes y errores › documento duplicado 409, id inexistente 404, id no numérico 400
+- [ok] API: autenticación, permisos y CRUD (integración con PostgreSQL) › clientes y errores › el panel resume ventas, pedidos por estado y stock bajo
+
+## src/stock-movements/stock.service.spec.ts — passed
+- [ok] StockService (unitarias) › signedDelta › ENTRADA suma y SALIDA resta
+- [ok] StockService (unitarias) › signedDelta › AJUSTE conserva el signo
+- [ok] StockService (unitarias) › signedDelta › rechaza cero, decimales y cantidades negativas en ENTRADA/SALIDA
+- [ok] StockService (unitarias) › apply › una SALIDA usa actualización condicional stock >= cantidad
+- [ok] StockService (unitarias) › apply › si no se actualizó ninguna fila responde 409 y no registra el movimiento
+
+## src/common/guards/roles.guard.spec.ts — passed
+- [ok] RolesGuard (unitarias) › deja pasar si la ruta no exige rol
+- [ok] RolesGuard (unitarias) › permite a ADMIN una ruta de ADMIN
+- [ok] RolesGuard (unitarias) › niega a VENDEDOR una ruta de ADMIN con 403
+
+## src/common/filters/all-exceptions.filter.spec.ts — passed
+- [ok] AllExceptionsFilter (unitarias) › mantiene el código y mensaje de una HttpException
+- [ok] AllExceptionsFilter (unitarias) › convierte un valor único duplicado de Prisma (P2002) en 409
+- [ok] AllExceptionsFilter (unitarias) › un error inesperado responde 500 sin exponer la traza
+
+## src/orders/order-rules.spec.ts — passed
+- [ok] Reglas del pedido (unitarias) › máquina de estados › permite PENDIENTE -> confirm
+- [ok] Reglas del pedido (unitarias) › máquina de estados › permite CONFIRMADO -> deliver
+- [ok] Reglas del pedido (unitarias) › máquina de estados › permite PENDIENTE -> cancel
+- [ok] Reglas del pedido (unitarias) › máquina de estados › permite CONFIRMADO -> cancel
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza PENDIENTE -> deliver
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza CONFIRMADO -> confirm
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza ENTREGADO -> cancel
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza ENTREGADO -> confirm
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza CANCELADO -> confirm
+- [ok] Reglas del pedido (unitarias) › máquina de estados › rechaza CANCELADO -> cancel
+- [ok] Reglas del pedido (unitarias) › máquina de estados › solo un pedido PENDIENTE es editable
+- [ok] Reglas del pedido (unitarias) › cálculo del total › suma cantidad x precio unitario
+- [ok] Reglas del pedido (unitarias) › cálculo del total › usa aritmética decimal exacta (sin errores de punto flotante)
+- [ok] Reglas del pedido (unitarias) › cálculo del total › un pedido sin ítems suma cero
+

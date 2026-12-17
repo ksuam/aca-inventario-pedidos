@@ -1,0 +1,193 @@
+# npm run test:api -- http://localhost:3100/api/v1 — 2026-12-17 11:49 -0500 — API local sobre stockpyme_test
+
+> stockpyme-backend@1.0.0 test:api
+> node scripts/newman.mjs http://localhost:3100/api/v1
+
+newman
+
+StockPyme API
+
+□ 01 Salud y autenticación
+└ Salud de la API
+  GET http://localhost:3100/api/v1/health [200 OK, 959B, 38ms]
+  √  Estado 200
+  √  Base de datos arriba
+  √  Responde en menos de 1 s
+
+└ Login sin datos → 400
+  POST http://localhost:3100/api/v1/auth/login [400 Bad Request, 1.39kB, 5ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+  √  Detalle por campo
+
+└ Login con contraseña incorrecta → 401
+  POST http://localhost:3100/api/v1/auth/login [401 Unauthorized, 1.12kB, 97ms]
+  √  Estado 401
+  √  Cuerpo de error uniforme
+  √  Mensaje genérico (no revela si el correo existe)
+
+└ Login ADMIN
+  POST http://localhost:3100/api/v1/auth/login [200 OK, 1.31kB, 112ms]
+  √  Estado 200
+  √  Entrega token y rol ADMIN
+  √  No expone el hash de la contraseña
+
+└ Login VENDEDOR
+  POST http://localhost:3100/api/v1/auth/login [200 OK, 1.31kB, 122ms]
+  √  Estado 200
+  √  Rol VENDEDOR
+
+└ Productos sin token → 401
+  GET http://localhost:3100/api/v1/products [401 Unauthorized, 1.12kB, 3ms]
+  √  Estado 401
+  √  Cuerpo de error uniforme
+
+└ Usuario actual (/auth/me)
+  GET http://localhost:3100/api/v1/auth/me [200 OK, 1.05kB, 6ms]
+  √  Estado 200
+  √  Es el vendedor
+
+□ 02 Catálogo (ADMIN)
+└ Crear categoría
+  POST http://localhost:3100/api/v1/categories [201 Created, 1.09kB, 9ms]
+  √  Estado 201
+  √  Devuelve id
+
+└ Categoría repetida → 409
+  POST http://localhost:3100/api/v1/categories [409 Conflict, 1.13kB, 7ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ VENDEDOR crea categoría → 403
+  POST http://localhost:3100/api/v1/categories [403 Forbidden, 1.13kB, 4ms]
+  √  Estado 403
+  √  Cuerpo de error uniforme
+
+└ Crear producto con stock inicial 2
+  POST http://localhost:3100/api/v1/products [201 Created, 1.23kB, 23ms]
+  √  Estado 201
+  √  Precio como texto decimal exacto
+  √  Stock inicial registrado
+
+└ Producto con campo no permitido (stock) → 400
+  POST http://localhost:3100/api/v1/products [400 Bad Request, 1.19kB, 4ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+  √  El stock no se fija a mano
+
+└ Producto inexistente → 404
+  GET http://localhost:3100/api/v1/products/999999 [404 Not Found, 1.12kB, 6ms]
+  √  Estado 404
+  √  Cuerpo de error uniforme
+
+└ Buscar productos (paginado)
+  GET http://localhost:3100/api/v1/products?search=PM-MXRSOJ4R&page=1&pageSize=10 [200 OK, 1.29kB, 29ms]
+  √  Estado 200
+  √  Formato paginado
+  √  Encuentra el producto creado
+
+└ Actualizar precio del producto
+  PATCH http://localhost:3100/api/v1/products/21 [200 OK, 1.22kB, 20ms]
+  √  Estado 200
+  √  Precio actualizado
+
+□ 03 Clientes y pedidos (VENDEDOR)
+└ Crear cliente
+  POST http://localhost:3100/api/v1/customers [201 Created, 1.13kB, 12ms]
+  √  Estado 201
+
+└ Crear pedido (3 unidades, stock 2)
+  POST http://localhost:3100/api/v1/orders [201 Created, 1.41kB, 24ms]
+  √  Estado 201
+  √  Nace PENDIENTE
+  √  El servidor calcula el total (3 × 13000)
+  √  Guarda el precio unitario del momento
+
+└ Pedido con total enviado por el cliente → 400
+  POST http://localhost:3100/api/v1/orders [400 Bad Request, 1.19kB, 4ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+
+└ Confirmar sin stock suficiente → 409
+  POST http://localhost:3100/api/v1/orders/20/confirm [409 Conflict, 1.24kB, 15ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+  √  Explica el faltante
+
+└ Stock intacto tras el 409
+  GET http://localhost:3100/api/v1/products/21 [200 OK, 1.22kB, 7ms]
+  √  Estado 200
+  √  Sin cambios parciales
+
+└ Editar pedido pendiente (2 unidades)
+  PATCH http://localhost:3100/api/v1/orders/20 [200 OK, 1.4kB, 22ms]
+  √  Estado 200
+  √  Total recalculado
+
+└ Confirmar pedido
+  POST http://localhost:3100/api/v1/orders/20/confirm [200 OK, 1.4kB, 21ms]
+  √  Estado 200
+  √  Queda CONFIRMADO
+
+└ Stock descontado a 0
+  GET http://localhost:3100/api/v1/products/21 [200 OK, 1.22kB, 7ms]
+  √  Estado 200
+  √  Stock 0
+
+└ Borrar pedido confirmado → 409
+  DELETE http://localhost:3100/api/v1/orders/20 [409 Conflict, 1.17kB, 9ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ Entregar pedido
+  POST http://localhost:3100/api/v1/orders/20/deliver [200 OK, 1.4kB, 14ms]
+  √  Estado 200
+  √  Queda ENTREGADO
+
+└ Cancelar pedido entregado → 409
+  POST http://localhost:3100/api/v1/orders/20/cancel [409 Conflict, 1.14kB, 8ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+□ 04 Reglas de borrado e informes
+└ Borrar categoría con productos → 409
+  DELETE http://localhost:3100/api/v1/categories/21 [409 Conflict, 1.15kB, 7ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ Borrar producto con historial (se desactiva)
+  DELETE http://localhost:3100/api/v1/products/21 [200 OK, 1.08kB, 12ms]
+  √  Estado 200
+  √  Se desactiva, no se borra
+
+└ Movimientos del producto
+  GET http://localhost:3100/api/v1/stock-movements?productId=21 [200 OK, 1.56kB, 8ms]
+  √  Estado 200
+  √  Entrada inicial y salida por pedido
+
+└ Resumen del panel
+  GET http://localhost:3100/api/v1/dashboard/summary [200 OK, 1.44kB, 30ms]
+  √  Estado 200
+  √  Trae ventas, estados y stock bajo
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                30 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                30 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                69 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 3.1s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 7.82kB (approx)                           │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 22ms [min: 3ms, max: 122ms, s.d.: 30ms] │
+└────────────────────────────────────────────────────────────────┘
+
+URL probada: http://localhost:3100/api/v1 — fallos: 0
