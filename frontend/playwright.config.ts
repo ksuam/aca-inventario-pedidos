@@ -35,6 +35,8 @@ const channel = process.env.CI ? undefined : 'msedge';
 
 export default defineConfig({
   testDir: './e2e',
+  // capturas.spec.ts solo genera imágenes para el informe: corre aparte con CAPTURAS=1.
+  ...(process.env.CAPTURAS ? { testMatch: 'capturas.spec.ts' } : { testIgnore: 'capturas.spec.ts' }),
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
