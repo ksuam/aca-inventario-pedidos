@@ -11,7 +11,7 @@ Inventario y pedidos para una ferretería pequeña (negocio ficticio). Proyecto 
 |---|---|
 | Sitio en AWS | <https://d2c0o8xkpoysel.cloudfront.net> (API: `/api/v1`, Swagger: `/api/docs`) |
 | Video de sustentación | [PENDIENTE: enlace de YouTube] |
-| Informe (PDF) | [`docs/informe/INFORME.pdf`](docs/informe/INFORME.pdf) |
+| Informe | [PDF](docs/informe/INFORME.pdf) · [Word editable](docs/informe/INFORME.docx) |
 
 ## Arrancar en local
 

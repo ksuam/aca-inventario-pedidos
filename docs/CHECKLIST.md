@@ -17,7 +17,7 @@ Revisado: 17/12/2026.
 | Aplicación desplegada en la nube con URL pública HTTPS | ✅ | <https://d2c0o8xkpoysel.cloudfront.net>, desplegada el 17/12/2026 en us-east-2 con [la plantilla](../infra/cloudformation/stockpyme.yaml); detalle en [docs/aws/AWS.md](aws/AWS.md) |
 | Repositorio GitHub (frontend, backend, BD, pruebas) | ✅ | <https://github.com/ksuam/aca-inventario-pedidos> (público) |
 | Colección Postman | ✅ | [postman/StockPyme.postman_collection.json](../postman/StockPyme.postman_collection.json): 30 peticiones, 69 aserciones |
-| Informe en PDF con las 8 secciones | ⏳ | [docs/informe/INFORME.pdf](informe/INFORME.pdf). Fuente: [INFORME.md](informe/INFORME.md). Quedan marcas `[PENDIENTE]` (nube, enlaces, video, fecha) y `[REVISAR KEVIN]` |
+| Informe en PDF con las 8 secciones | ⏳ | [docs/informe/INFORME.pdf](informe/INFORME.pdf) y [INFORME.docx](informe/INFORME.docx) (Word editable). Fuente: [INFORME.md](informe/INFORME.md). Quedan marcas `[PENDIENTE]` (nube, enlaces, video, fecha) y `[REVISAR KEVIN]` |
 | Video de máximo 5 minutos en YouTube (público o no listado) | ❌ | Guion de 4:30 en [docs/GUION-VIDEO.md](GUION-VIDEO.md). Lo graba y publica Kevin |
 | Todos los integrantes visibles en el video | ❌ | Modalidad individual: Kevin en cámara (indicado en el guion) |
 

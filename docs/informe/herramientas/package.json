@@ -8,6 +8,7 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "docx": "9.17.0",
     "marked": "^18.4.2",
     "mermaid": "^13.0.0",
     "playwright-core": "^1.66.0"

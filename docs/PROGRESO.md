@@ -144,7 +144,7 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - **D-25** Secretos en SSM Parameter Store estándar (sin costo) en lugar de Secrets Manager (cobra por secreto).
 - **D-26** IP elástica para que el origen de CloudFront no cambie si la instancia se reinicia; cuesta lo mismo que la IPv4 pública que tendría igual.
 - **D-27** El presupuesto mide el consumo bruto (sin créditos): con créditos incluidos marcaría 0 y nunca avisaría.
-- **D-28** El informe se escribe en Markdown y se genera el PDF con un script (no en Word): queda versionado, se regenera cuando lleguen las evidencias de la nube y las tablas no se copian a mano.
+- **D-28** El informe se escribe en Markdown y el mismo script genera el PDF y un Word editable (`INFORME.docx`, a pedido de Kevin): queda versionado, se regenera con las evidencias nuevas y las tablas no se copian a mano. Si Kevin edita el Word a mano, ese archivo pasa a ser su versión final y no debe regenerarse encima.
 - **D-29** Región us-east-2 en lugar de us-east-1 (DATOS.md y PROMPT.md): la SCP de la organización de la cuenta solo permite us-east-2. La plantilla arma el DNS del origen EC2 según la región.
 - **D-22** Newman queda como dependencia de desarrollo del backend, con un script que lee las credenciales de `.env`. La colección no guarda contraseñas.
 

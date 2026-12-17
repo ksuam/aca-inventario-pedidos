@@ -6,11 +6,12 @@ Publicar en YouTube como **Público** o **No listado** y comprobar el enlace en 
 
 ## Preparación (antes de grabar)
 
-- [ ] Sitio desplegado en AWS y abierto en el navegador: `https://<id>.cloudfront.net`, sesión cerrada.
-- [ ] Segunda pestaña con la consola de AWS: pila `aca-stockpyme` en CloudFormation (pestaña Recursos), instancia EC2 y base RDS ("Acceso público: No").
+- [ ] Sitio abierto en el navegador, con la sesión cerrada: <https://d2c0o8xkpoysel.cloudfront.net> (AWS, región us-east-2 Ohio).
+- [ ] Sesión de AWS activa en la terminal: `aws login --region us-east-2`. La sesión caduca: si `06-verificar.ps1` da un error de credenciales, repite este comando.
+- [ ] Segunda pestaña con la consola de AWS, **en la región Ohio (us-east-2)**, elegida arriba a la derecha: pila `aca-stockpyme` en CloudFormation (pestaña Recursos), instancia EC2 y base RDS ("Acceso público: No").
 - [ ] Terminal de PowerShell en la raíz del proyecto, letra grande (al menos 16 pt).
 - [ ] Docker Desktop encendido y `docker compose up -d` (las pruebas de integración usan PostgreSQL real).
-- [ ] Contraseña del vendedor de la nube a mano (de `aws ssm get-parameter ...`), **fuera de la pantalla**.
+- [ ] Usuarios y contraseñas a mano, **fuera de la pantalla**: están en `CREDENCIALES.md`, en la raíz del proyecto (solo en tu computador, no se sube a GitHub).
 - [ ] Imagen de la arquitectura abierta (sección 3.1 del informe en PDF).
 - [ ] Cerrar notificaciones y pestañas con datos personales.
 
@@ -50,6 +51,12 @@ Publicar en YouTube como **Público** o **No listado** y comprobar el enlace en 
 | Tiempo | En pantalla | Qué decir |
 |---|---|---|
 | 4:15 | Cámara | "Lo más valioso fue que las pruebas encontraron errores reales antes de entregar. El código, el informe y las pruebas están en el repositorio enlazado en el informe. Gracias." |
+
+## Ojo con el límite de inicio de sesión
+
+La API acepta **5 inicios de sesión por minuto**. Si ensayas justo antes de grabar, o corres Newman y enseguida entras al sitio, verás "Demasiados intentos": espera un minuto. En el orden del guion (demo a la 1:00, Newman a las 3:25) no ocurre.
+
+La demo cambia datos reales (crea un pedido y lo cancela, y el stock vuelve a 2). Si ensayas, revisa antes de grabar que la Pulidora HE-002 tenga stock 2.
 
 ## Plan B (si algo falla en la grabación)
 

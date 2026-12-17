@@ -1,4 +1,5 @@
-// Genera docs/informe/INFORME.pdf (y INFORME.html de vista previa) desde INFORME.md.
+// Genera docs/informe/INFORME.pdf, docs/informe/INFORME.docx (Word editable) y INFORME.html
+// (vista previa) desde INFORME.md.
 // - Tablas de pruebas: se copian de docs/pruebas/MATRIZ-PRUEBAS.md (una sola fuente).
 // - Resumen de commits: sale de `git log` al momento de generar.
 // - Diagramas Mermaid: se dibujan en el navegador antes de imprimir.
@@ -9,6 +10,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { marked } from 'marked';
 import { chromium } from 'playwright-core';
+import { buildDocx } from './docx.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const informeDir = resolve(here, '..');
@@ -81,7 +83,7 @@ const htmlPath = resolve(informeDir, 'INFORME.html');
 writeFileSync(htmlPath, html);
 
 const browser = await chromium.launch(process.env.CI ? {} : { channel: 'msedge' });
-const page = await browser.newPage();
+const page = await browser.newPage({ deviceScaleFactor: 2 }); // diagramas nítidos para Word
 await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'load' });
 await page.addScriptTag({ path: resolve(here, 'node_modules/mermaid/dist/mermaid.min.js') });
 await page.evaluate(async () => {
@@ -92,6 +94,12 @@ await page.evaluate(async () => {
 });
 const failed = await page.locator('div.mermaid:not(:has(svg))').count();
 if (failed) throw new Error(`${failed} diagrama(s) Mermaid no se dibujaron`);
+
+// Los diagramas, ya dibujados, se guardan como imágenes para el documento de Word.
+const diagrams = [];
+for (const svg of await page.locator('div.mermaid > svg').all()) diagrams.push(await svg.screenshot({ type: 'png' }));
+writeFileSync(resolve(informeDir, 'INFORME.docx'), await buildDocx(md, { diagrams, baseDir: informeDir }));
+console.log('Generado: docs/informe/INFORME.docx');
 
 await page.pdf({
   path: resolve(informeDir, 'INFORME.pdf'),
