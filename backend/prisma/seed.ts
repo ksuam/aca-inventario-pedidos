@@ -10,15 +10,10 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcryptjs';
 import { MovementType, OrderStatus, PrismaClient, Role } from '../src/generated/prisma/client';
 import { computeTotal } from '../src/orders/order-rules';
+import { pgAdapterConfig } from '../src/prisma/pg-config';
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({
-    connectionString: requireEnv('DATABASE_URL'),
-    ssl:
-      process.env.DATABASE_SSL === 'true'
-        ? { ca: process.env.DATABASE_SSL_CA, rejectUnauthorized: true }
-        : undefined,
-  }),
+  adapter: new PrismaPg(pgAdapterConfig(process.env)),
 });
 
 function requireEnv(name: string): string {

@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
+import { pgAdapterConfig } from './pg-config';
 
 /**
  * Cliente de base de datos compartido (similar a un EntityManager/DataSource en Spring).
@@ -10,17 +11,13 @@ import { PrismaClient } from '../generated/prisma/client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(config: ConfigService) {
-    const connectionString = config.getOrThrow<string>('DATABASE_URL');
-    const useSsl = config.get<string>('DATABASE_SSL') === 'true';
-    super({
-      adapter: new PrismaPg({
-        connectionString,
-        // En RDS la conexión va cifrada; el certificado se valida con el CA de AWS.
-        ssl: useSsl
-          ? { ca: config.get<string>('DATABASE_SSL_CA'), rejectUnauthorized: true }
-          : undefined,
-      }),
+    // En RDS la conexión va cifrada y se valida con el CA de AWS (ver pg-config.ts).
+    const pg = pgAdapterConfig({
+      DATABASE_URL: config.getOrThrow<string>('DATABASE_URL'),
+      DATABASE_SSL: config.get<string>('DATABASE_SSL'),
+      DATABASE_SSL_CA_FILE: config.get<string>('DATABASE_SSL_CA_FILE'),
     });
+    super({ adapter: new PrismaPg(pg) });
   }
 
   async onModuleDestroy(): Promise<void> {

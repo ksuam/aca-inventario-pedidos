@@ -8,13 +8,23 @@ COPY prisma.config.ts ./
 RUN npm ci
 COPY tsconfig.json tsconfig.build.json nest-cli.json ./
 COPY src ./src
-RUN npm run build && npm prune --omit=dev
+RUN npm run build
 
-# Etapa 2: ejecutar (solo dependencias de producción y código compilado)
+# Etapa opcional "seed": tiene las dependencias de desarrollo para cargar los datos iniciales.
+# Uso: docker build --target seed -t stockpyme-seed . && docker run --rm --env-file api.env stockpyme-seed
+FROM build AS seed
+ADD https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/certs/rds-global-bundle.pem
+CMD ["npx", "prisma", "db", "seed"]
+
+# Quitar dependencias de desarrollo antes de la imagen final.
+FROM build AS prune
+RUN npm prune --omit=dev
+
+# Etapa final: ejecutar (solo dependencias de producción y código compilado)
 FROM node:26-alpine
 ENV NODE_ENV=production PRISMA_HIDE_UPDATE_MESSAGE=1
 WORKDIR /app
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=prune --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --from=build --chown=node:node /app/prisma ./prisma
 COPY --chown=node:node package.json prisma.config.ts ./
