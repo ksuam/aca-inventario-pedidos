@@ -32,6 +32,10 @@ jobs:
       DATABASE_URL_TEST: postgresql://stockpyme:ci_only_password@localhost:5432/stockpyme_test
       JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
       PRISMA_HIDE_UPDATE_MESSAGE: '1'
+      SEED_ADMIN_EMAIL: admin@stockpyme.test
+      SEED_ADMIN_PASSWORD: ci-only-admin-pass
+      SEED_SELLER_EMAIL: vendedor@stockpyme.test
+      SEED_SELLER_PASSWORD: ci-only-seller-pass
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -43,3 +47,68 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - name: Pruebas de API con Postman (Newman)
+        run: |
+          npm run start:e2e > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/v1/health && break; sleep 2; done
+          npm run test:api
+      - name: Log de la API si algo falló
+        if: failure()
+        run: cat api.log || true
+
+  frontend:
+    name: Frontend (lint, build, Playwright en 3 tamaños)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: stockpyme
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: stockpyme_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U stockpyme -d stockpyme_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgresql://stockpyme:ci_only_password@localhost:5432/stockpyme_test
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+      PRISMA_HIDE_UPDATE_MESSAGE: '1'
+      SEED_ADMIN_EMAIL: admin@stockpyme.test
+      SEED_ADMIN_PASSWORD: ci-only-admin-pass
+      SEED_SELLER_EMAIL: vendedor@stockpyme.test
+      SEED_SELLER_PASSWORD: ci-only-seller-pass
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: API (la levanta Playwright)
+        working-directory: backend
+        run: npm ci && npm run build
+      - name: Instalar frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Lint y tipos
+        working-directory: frontend
+        run: npm run lint && npm run typecheck
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+      - name: Navegador de Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Pruebas de interfaz
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
