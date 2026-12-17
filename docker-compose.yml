@@ -1,0 +1,23 @@
+# PostgreSQL local para desarrollo (base stockpyme) y pruebas (base stockpyme_test).
+# Solo para uso local: las credenciales por defecto no se usan en AWS.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: stockpyme-db
+    environment:
+      POSTGRES_USER: stockpyme
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stockpyme_local}
+      POSTGRES_DB: stockpyme
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockpyme -d stockpyme"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
