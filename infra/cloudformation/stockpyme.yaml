@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
   StockPyme (ACA Ingenieria Web). CloudFront -> S3 privado (React) y /api/* -> EC2 (NestJS en
-  Docker) -> RDS PostgreSQL privado. Pensado para la VPC por defecto de us-east-1, sin NAT,
+  Docker) -> RDS PostgreSQL privado. Pensado para la VPC por defecto de la region (us-east-2 en esta cuenta), sin NAT,
   balanceador ni Multi-AZ. Etiquetas: se aplican con --tags Project=aca-stockpyme al desplegar.
 
 Parameters:
@@ -39,11 +39,10 @@ Parameters:
     Default: /aca-stockpyme
     Description: Ruta de los secretos en SSM Parameter Store (los crea 02-secretos.ps1).
 
-Rules:
-  SoloUsEast1:
-    Assertions:
-      - Assert: !Equals [!Ref 'AWS::Region', us-east-1]
-        AssertDescription: El nombre DNS del origen EC2 se arma con el formato de us-east-1.
+Conditions:
+  # El DNS publico de EC2 es ec2-a-b-c-d.compute-1.amazonaws.com en us-east-1
+  # y ec2-a-b-c-d.<region>.compute.amazonaws.com en las demas regiones.
+  IsUsEast1: !Equals [!Ref 'AWS::Region', us-east-1]
 
 Resources:
   # ---------- Red: grupos de seguridad ----------
@@ -258,8 +257,12 @@ Resources:
             OriginAccessControlId: !GetAtt WebOac.Id
             S3OriginConfig: { OriginAccessIdentity: '' }
           - Id: api
-            # Nombre DNS publico de la IP elastica (formato de us-east-1).
-            DomainName: !Join ['', ['ec2-', !Join ['-', !Split ['.', !Ref ApiEip]], '.compute-1.amazonaws.com']]
+            # Nombre DNS publico de la IP elastica (CloudFront no acepta una IP como origen).
+            DomainName: !Join
+              - ''
+              - - 'ec2-'
+                - !Join ['-', !Split ['.', !Ref ApiEip]]
+                - !If [IsUsEast1, '.compute-1.amazonaws.com', !Sub '.${AWS::Region}.compute.amazonaws.com']
             CustomOriginConfig:
               HTTPPort: 3000
               # Limitacion conocida: CloudFront -> EC2 va por HTTP (no hay dominio propio para TLS).

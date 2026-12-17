@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-$Region    = 'us-east-1'
+$Region    = 'us-east-2'          # la organizacion de la cuenta solo permite us-east-2 (SCP)
 $Project   = 'aca-stockpyme'          # etiqueta Project en todos los recursos
 $StackName = 'aca-stockpyme'
 $ParamPath = '/aca-stockpyme'         # secretos en SSM Parameter Store

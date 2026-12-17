@@ -10,10 +10,10 @@ param(
 
 # VPC por defecto y sus subredes.
 $vpc = aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text
-if ($vpc -eq 'None') { throw 'La cuenta no tiene VPC por defecto en us-east-1.' }
+if ($vpc -eq 'None') { throw "La cuenta no tiene VPC por defecto en $Region." }
 $subnets = aws ec2 describe-subnets --filters "Name=vpc-id,Values=$vpc" --query 'Subnets[].[SubnetId,AvailabilityZone]' --output json | ConvertFrom-Json
 
-# Una subred cuya zona ofrezca el tipo de instancia (no todas las zonas de us-east-1 tienen t3).
+# Una subred cuya zona ofrezca el tipo de instancia (no todas las zonas ofrecen todos los tipos).
 $zones = aws ec2 describe-instance-type-offerings --location-type availability-zone `
   --filters "Name=instance-type,Values=$InstanceType" --query 'InstanceTypeOfferings[].Location' --output json | ConvertFrom-Json
 $instanceSubnet = ($subnets | Where-Object { $zones -contains $_[1] } | Select-Object -First 1)[0]
