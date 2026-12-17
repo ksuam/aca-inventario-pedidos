@@ -20,6 +20,21 @@ export interface ListQuery {
   search?: string;
 }
 
+/**
+ * Trae todas las páginas de un listado (la API entrega máximo 100 por página).
+ * Lo usan los selectores de formularios, que deben ofrecer todo el catálogo.
+ */
+export async function allPages<T>(
+  fetchPage: (q: { page: number; pageSize: number }) => Promise<Paginated<T>>,
+): Promise<Paginated<T>> {
+  const first = await fetchPage({ page: 1, pageSize: 100 });
+  const rest = await Promise.all(
+    Array.from({ length: first.meta.totalPages - 1 }, (_, i) => fetchPage({ page: i + 2, pageSize: 100 })),
+  );
+  const data = [first, ...rest].flatMap((p) => p.data);
+  return { data, meta: { ...first.meta, page: 1, pageSize: data.length, totalPages: 1 } };
+}
+
 export const authApi = {
   login: (email: string, password: string) =>
     api<{ accessToken: string; user: User }>('/auth/login', {

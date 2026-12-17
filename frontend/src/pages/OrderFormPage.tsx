@@ -5,7 +5,7 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
 import { ApiError } from '../api/client';
-import { customersApi, ordersApi, productsApi } from '../api/endpoints';
+import { allPages, customersApi, ordersApi, productsApi } from '../api/endpoints';
 import type { Product } from '../api/types';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { controlClass, Field } from '../components/ui/Field';
@@ -43,10 +43,10 @@ export function OrderFormPage() {
   const toast = useToast();
   const queryClient = useQueryClient();
 
-  const customers = useQuery({ queryKey: ['customers', 'all'], queryFn: () => customersApi.list({ pageSize: 100 }) });
+  const customers = useQuery({ queryKey: ['customers', 'all'], queryFn: () => allPages((q) => customersApi.list(q)) });
   const products = useQuery({
     queryKey: ['products', 'active-all'],
-    queryFn: () => productsApi.list({ pageSize: 100, active: 'true' }),
+    queryFn: () => allPages((q) => productsApi.list({ ...q, active: 'true' })),
   });
   const order = useQuery({ queryKey: ['order', orderId], queryFn: () => ordersApi.get(orderId), enabled: editing });
 

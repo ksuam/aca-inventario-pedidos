@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { categoriesApi, productsApi } from '../api/endpoints';
+import { allPages, categoriesApi, productsApi } from '../api/endpoints';
 import type { Product } from '../api/types';
 import { useAuth } from '../auth/AuthContext';
 import { Badge, StockBadge } from '../components/ui/Badge';
@@ -52,7 +52,7 @@ export function ProductsPage() {
 
   const categories = useQuery({
     queryKey: ['categories', 'all'],
-    queryFn: () => categoriesApi.list({ pageSize: 100 }),
+    queryFn: () => allPages((q) => categoriesApi.list(q)),
     staleTime: 60_000,
   });
   const query = useQuery({

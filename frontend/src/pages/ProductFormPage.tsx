@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router';
 import { z } from 'zod';
-import { categoriesApi, productsApi } from '../api/endpoints';
+import { allPages, categoriesApi, productsApi } from '../api/endpoints';
 import { Button, ButtonLink } from '../components/ui/Button';
 import { controlClass, Field } from '../components/ui/Field';
 import { Card, PageHeader } from '../components/ui/Layout';
@@ -46,7 +46,7 @@ export function ProductFormPage() {
 
   const categories = useQuery({
     queryKey: ['categories', 'all'],
-    queryFn: () => categoriesApi.list({ pageSize: 100 }),
+    queryFn: () => allPages((q) => categoriesApi.list(q)),
   });
   const product = useQuery({
     queryKey: ['product', productId],
