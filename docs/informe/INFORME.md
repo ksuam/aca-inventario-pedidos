@@ -299,7 +299,7 @@ Niveles: **U** unitaria, **I** integración (Jest + Supertest + PostgreSQL real)
 - Pruebas del backend: `docs/pruebas/evidencias/jest-backend.txt`.
 - Postman/Newman (30 peticiones, 69 aserciones): `docs/pruebas/evidencias/newman-local.txt`. La colección está en `postman/StockPyme.postman_collection.json`.
 - Playwright (27 pruebas en 3 tamaños): `docs/pruebas/evidencias/playwright-local.txt`.
-- Integración continua: `.github/workflows/ci.yml` ejecuta lint, build, Jest, Newman y Playwright en cada cambio. [PENDIENTE: captura de una ejecución en GitHub Actions, cuando exista el repositorio remoto.]
+- Integración continua: `.github/workflows/ci.yml` ejecuta lint, build, Jest, Newman y Playwright en cada cambio. Primera ejecución en GitHub Actions (17/12/2026): backend y frontend en verde, <https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381>.
 
 **Manejo de errores comprobado.** Las pruebas verifican, entre otros casos:
 
@@ -319,7 +319,7 @@ Todas las respuestas de error comparten el mismo formato JSON.
 
 | Recurso | Enlace |
 |---|---|
-| Repositorio Git (frontend y backend, monorepo) | [PENDIENTE: URL del repositorio público en GitHub] |
+| Repositorio Git (frontend y backend, monorepo) | <https://github.com/ksuam/aca-inventario-pedidos> |
 | Sitio desplegado en AWS (CloudFront) | [PENDIENTE: URL https://….cloudfront.net] |
 | Documentación de la API (Swagger) | [PENDIENTE: URL del sitio]/api/docs |
 | Video de sustentación (YouTube, público o no listado) | [PENDIENTE: enlace del video, falta en DATOS.md] |

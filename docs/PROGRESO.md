@@ -10,7 +10,7 @@
 | 1. Arquitectura | Hecha | `docs/arquitectura/ARQUITECTURA.md` |
 | 2. Backend | Hecha | 56 pruebas en verde (28 unitarias, 28 de integración con PostgreSQL) |
 | 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
-| 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI escrito, sin ejecutar hasta que exista el repositorio remoto |
+| 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI en verde en GitHub Actions (https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381) |
 | 5. AWS | Preparada, bloqueada | Plantilla y scripts listos en `infra/`; falta AWS CLI, inicio de sesión de Kevin, repositorio remoto y su aprobación de los recursos |
 | 6. Informe y sustentación | Hecha con pendientes | Informe PDF, guion, sustentación, checklist y README. Faltan las partes que dependen de AWS, el repositorio remoto, el video y la fecha (ver `docs/CHECKLIST.md`) |
 
@@ -101,6 +101,11 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - Verificación del README con un clon limpio: falló el paso de migraciones (`npm --prefix backend exec prisma ...` no encuentra `prisma.config.ts` desde la raíz). Se corrigió con el script `db:migrate`, y la segunda vez funcionaron migraciones, semilla, `/health`, login de ADMIN y build del frontend. El clon y su base temporal se borraron.
 - Revisión de secretos en el historial: los valores de `backend/.env` no aparecen en ningún commit, y no hay claves de AWS, llaves privadas ni tokens de GitHub.
 - Capturas de móvil: se toman del tamaño de la pantalla (375 × 812) y no de la página entera, para que se lean en el PDF.
+
+## Repositorio remoto (2026-12-17)
+
+- Kevin creó el repositorio público <https://github.com/ksuam/aca-inventario-pedidos>. Se conectó como `origin` y se subió `main` (29 commits).
+- Primera ejecución de CI: backend (lint, build, Jest, Newman) y frontend (lint, tipos, build, Playwright) en verde: https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381.
 
 ## Decisiones
 

@@ -15,7 +15,7 @@ Revisado: 17/12/2026.
 |---|---|---|
 | Aplicación web full-stack funcionando en local | ✅ | [README.md](../README.md), seguido desde un clon limpio el 17/12/2026: migraciones, semilla, `/health` y login de ADMIN correctos |
 | Aplicación desplegada en la nube con URL pública HTTPS | ⏳ | Plantilla e instrucciones listas: [infra/cloudformation/stockpyme.yaml](../infra/cloudformation/stockpyme.yaml), [docs/aws/AWS.md](aws/AWS.md). **No se ha creado nada en AWS**: falta la aprobación de Kevin y el inicio de sesión |
-| Repositorio GitHub (frontend, backend, BD, pruebas) | ⏳ | Repositorio local con 29 commits; falta crear el remoto en GitHub (requiere `gh auth login` de Kevin) |
+| Repositorio GitHub (frontend, backend, BD, pruebas) | ✅ | <https://github.com/ksuam/aca-inventario-pedidos> (público) |
 | Colección Postman | ✅ | [postman/StockPyme.postman_collection.json](../postman/StockPyme.postman_collection.json): 30 peticiones, 69 aserciones |
 | Informe en PDF con las 8 secciones | ⏳ | [docs/informe/INFORME.pdf](informe/INFORME.pdf). Fuente: [INFORME.md](informe/INFORME.md). Quedan marcas `[PENDIENTE]` (nube, enlaces, video, fecha) y `[REVISAR KEVIN]` |
 | Video de máximo 5 minutos en YouTube (público o no listado) | ❌ | Guion de 4:30 en [docs/GUION-VIDEO.md](GUION-VIDEO.md). Lo graba y publica Kevin |
@@ -37,7 +37,7 @@ Revisado: 17/12/2026.
 | 5 | Nube Plus Free Tier: proveedor, arquitectura, costos | ✅ | INFORME §5.1 y §5.2; [AWS.md](aws/AWS.md) |
 | 5 | Evidencias del despliegue (consola, URL funcionando) | ❌ | INFORME §5.3 marcado `[PENDIENTE]`: depende del despliegue |
 | 6 | Matriz de QA con evidencias | ✅ local / ⏳ nube | INFORME §6; [MATRIZ-PRUEBAS.md](pruebas/MATRIZ-PRUEBAS.md); [evidencias](pruebas/evidencias/). Las ejecuciones en la nube y la de GitHub Actions están pendientes |
-| 7 | Enlaces: repositorio, URL en la nube, video | ❌ | INFORME §7 marcado `[PENDIENTE]` |
+| 7 | Enlaces: repositorio, URL en la nube, video | ⏳ | Repositorio listo; la URL de la nube y el video siguen `[PENDIENTE]` |
 | 8 | Conclusiones y lecciones aprendidas | ⏳ | INFORME §8: borrador; `[REVISAR KEVIN]` para que lo escriba con sus palabras |
 
 ## Requisitos técnicos
@@ -51,7 +51,7 @@ Revisado: 17/12/2026.
 | Autenticación y roles | ✅ | JWT + `RolesGuard`; matriz RNF-01 y RNF-02 |
 | Diseño responsivo | ✅ | Playwright en 3 tamaños, sin desbordamiento horizontal ([playwright-local.txt](pruebas/evidencias/playwright-local.txt)) |
 | Pruebas automatizadas en verde | ✅ | 56 Jest, 30 Postman, 27 Playwright: [evidencias](pruebas/evidencias/) |
-| Integración continua | ⏳ | [.github/workflows/ci.yml](../.github/workflows/ci.yml); aún no se ha ejecutado en GitHub (no hay remoto) |
+| Integración continua | ✅ | [.github/workflows/ci.yml](../.github/workflows/ci.yml); primera ejecución en verde: <https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381> |
 | Sin secretos en el repositorio ni en su historial | ✅ | Revisado el 17/12/2026: los valores de `backend/.env` no aparecen en ningún commit; `.env`, `DATOS.md` y la guía están ignorados |
 
 ## Sustentación

@@ -20,7 +20,7 @@ Requisitos: **Node.js 26**, **Docker Desktop** y Git. Comandos para PowerShell, 
 1. Clonar y entrar:
 
    ```powershell
-   git clone <url-del-repositorio> stockpyme; cd stockpyme
+   git clone https://github.com/ksuam/aca-inventario-pedidos.git; cd aca-inventario-pedidos
    ```
 
 2. Levantar PostgreSQL (crea las bases `stockpyme` y `stockpyme_test`):
