@@ -3,8 +3,9 @@ import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
-const emptyToUndefined = ({ value }: { value: unknown }) =>
-  typeof value === 'string' && value.trim() === '' ? undefined : trim({ value });
+// Un campo opcional enviado vacío significa "sin dato": se guarda null (así un PATCH puede borrarlo).
+const emptyToNull = ({ value }: { value: unknown }) =>
+  typeof value === 'string' && value.trim() === '' ? null : trim({ value });
 
 export class CreateCustomerDto {
   @ApiProperty({ example: 'Construcciones Andinas S.A.S.' })
@@ -24,16 +25,16 @@ export class CreateCustomerDto {
 
   @ApiPropertyOptional({ example: '3001234567' })
   @IsOptional()
-  @Transform(emptyToUndefined)
+  @Transform(emptyToNull)
   @Matches(/^[0-9+ -]{7,20}$/, { message: 'El teléfono no es válido' })
-  phone?: string;
+  phone?: string | null;
 
   @ApiPropertyOptional({ example: 'compras@andinas.test' })
   @IsOptional()
-  @Transform(emptyToUndefined)
+  @Transform(emptyToNull)
   @IsEmail({}, { message: 'El correo no es válido' })
   @MaxLength(120)
-  email?: string;
+  email?: string | null;
 }
 
 export class UpdateCustomerDto extends PartialType(CreateCustomerDto) {}

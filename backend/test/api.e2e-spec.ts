@@ -93,6 +93,21 @@ describe('API: autenticación, permisos y CRUD (integración con PostgreSQL)', (
         .send({ phone: '3001234567' })
         .expect(200);
     });
+
+    it('un campo opcional enviado vacío se borra (queda en null)', async () => {
+      const created = await http()
+        .post(`${API}/customers`)
+        .set(auth(ctx.sellerToken))
+        .send({ name: 'Con teléfono', document: '987654321', phone: '3001234567', email: 'a@b.co' })
+        .expect(201);
+      const res = await http()
+        .patch(`${API}/customers/${created.body.id}`)
+        .set(auth(ctx.sellerToken))
+        .send({ phone: '', email: '   ' })
+        .expect(200);
+      expect(res.body.phone).toBeNull();
+      expect(res.body.email).toBeNull();
+    });
   });
 
   describe('categorías', () => {
