@@ -1,7 +1,8 @@
 # Despliegue en AWS — StockPyme
 
-Estado: **preparado, sin ejecutar.** No se ha creado ningún recurso. Falta que Kevin instale la AWS CLI,
-inicie sesión y apruebe la lista de abajo (PROMPT.md §9).
+Estado: **desplegado el 17/12/2026** (aprobado por Kevin). URL: <https://d2c0o8xkpoysel.cloudfront.net>. Pila `aca-stockpyme` en `CREATE_COMPLETE`; verificación en `docs/pruebas/evidencias/aws-*.txt`.
+
+**Región: us-east-2 (Ohio), no us-east-1.** La cuenta pertenece a una organización de AWS (cuenta creada como "proyecto" del Free plan) cuya política de control de servicios (SCP) niega EC2, RDS, CloudFormation y SSM en cualquier región que no sea us-east-2. Se comprobó con consultas de solo lectura en seis regiones. Los recursos, la arquitectura y el costo no cambian. Datos de la cuenta al empezar: plan FREE activo, 100 USD de créditos, vence el 17/06/2027.
 
 ## Arquitectura
 
@@ -33,7 +34,7 @@ Lo que **no** se crea: NAT Gateway, balanceador de carga, Multi-AZ, Secrets Mana
 
 ## Consumo estimado de créditos
 
-Precios de lista on-demand en us-east-1 que conozco; **deben confirmarse** en la [calculadora de AWS](https://calculator.aws/) y en la consola, porque pueden haber cambiado.
+Precios de lista on-demand de us-east-1 que conozco (en us-east-2 son iguales para estos tipos); **deben confirmarse** en la [calculadora de AWS](https://calculator.aws/) y en la consola, porque pueden haber cambiado.
 
 | Recurso | Precio aproximado | Por mes (730 h) |
 |---|---|---|
@@ -54,7 +55,7 @@ Con los 100 USD de créditos iniciales del Free plan alcanzaría para unos 3 mes
 3. **Tramo CloudFront → EC2 por HTTP.** Sin dominio propio no hay certificado para el origen. Va dentro de la red de AWS y solo se aceptan IP de CloudFront, pero no va cifrado (limitación conocida).
 4. **La lista de prefijos admite cualquier distribución de CloudFront**, no solo la nuestra. Para cerrarlo del todo se añadiría una cabecera secreta entre CloudFront y la API. Queda como mejora documentada.
 5. **Construir la imagen en una t3.micro (1 GB de RAM) es lento**, unos minutos. Se mitiga con 2 GB de swap.
-6. **El despliegue no se ha probado en una cuenta real.** Puntos que solo se comprueban allí: la conexión TLS de Prisma a RDS (`sslmode=require&sslcert=...` para migraciones y CA validada en la API), los tiempos de arranque y que el Free plan acepte todos los recursos de la lista.
+6. ~~El despliegue no se había probado en una cuenta real.~~ Ya se probó: la conexión TLS a RDS funciona (migraciones, semilla y `/health` con la base `up`) y el Free plan aceptó todos los recursos en us-east-2.
 7. La instancia clona el repositorio por HTTPS, así que **el repositorio de GitHub debe existir y ser público** antes del paso 3.
 
 ## Pasos (los ejecuta Kevin en PowerShell desde la raíz del proyecto)
@@ -87,4 +88,4 @@ aws ssm start-session --target <InstanceId>
 - Reenvío de `Authorization` y políticas administradas. [Managed cache policies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html) · [Request and response behavior for custom origins](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/RequestAndResponseBehaviorCustomOrigin.html)
 - Precios de Systems Manager. [AWS Systems Manager pricing](https://aws.amazon.com/systems-manager/pricing/)
 
-Fecha de vencimiento de los créditos: [PENDIENTE: leerla en la consola de la cuenta de Kevin (Billing > Credits) al ejecutar el paso 0].
+Plan de la cuenta (paso 0, 17/12/2026): FREE activo, 100 USD de créditos, vence el 17/06/2027.

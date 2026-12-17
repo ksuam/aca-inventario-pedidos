@@ -10,8 +10,8 @@
 | 1. Arquitectura | Hecha | `docs/arquitectura/ARQUITECTURA.md` |
 | 2. Backend | Hecha | 56 pruebas en verde (28 unitarias, 28 de integración con PostgreSQL) |
 | 3. Frontend | Hecha | 10 vistas; build y lint sin errores |
-| 4. QA | Hecha (local) | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI en verde en GitHub Actions (https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381) |
-| 5. AWS | Preparada, bloqueada | Plantilla y scripts listos en `infra/`; falta AWS CLI, inicio de sesión de Kevin, repositorio remoto y su aprobación de los recursos |
+| 4. QA | Hecha | Postman 30 peticiones / 69 aserciones; Playwright 27/27; matriz en `docs/pruebas/`. CI en verde en GitHub Actions (https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381) |
+| 5. AWS | Hecha | https://d2c0o8xkpoysel.cloudfront.net (us-east-2). Humo 6/6, Newman 69/69 y Playwright 3/3 contra la nube |
 | 6. Informe y sustentación | Hecha con pendientes | Informe PDF, guion, sustentación, checklist y README. Faltan las partes que dependen de AWS, el repositorio remoto, el video y la fecha (ver `docs/CHECKLIST.md`) |
 
 ## Fase 0: entorno (2026-12-17)
@@ -94,6 +94,15 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - Se corrigió antes de desplegar: la conexión TLS a RDS (el CA venía como archivo, no como texto) y la imagen ganó una etapa `seed` para crear los usuarios en la nube. Ambas imágenes se construyeron y probaron en local.
 - Orden para Kevin: instalar AWS CLI e iniciar sesión → crear el repositorio remoto → aprobar la lista de recursos → scripts `00` a `06`.
 
+## Fase 5: despliegue en AWS (2026-12-17)
+
+- Kevin aprobó los recursos e inició sesión con `aws login` (sin claves de acceso). Cuenta en plan FREE, 100 USD de créditos, vence el 17/06/2027.
+- La SCP de la organización de la cuenta solo permite us-east-2: se adaptaron la plantilla y los scripts (D-29).
+- Pasos ejecutados: presupuesto → secretos en SSM → pila (`CREATE_COMPLETE`) → frontend en S3 → redespliegue de la API con el dominio en CORS → verificación.
+- Resultados contra https://d2c0o8xkpoysel.cloudfront.net: prueba de humo 6/6, Newman 30 peticiones / 69 aserciones sin fallos, Playwright (login, 1440 px) 3/3. Un primer intento de Playwright recibió 429 por el límite real de login, por correr en el mismo minuto que Newman; repetido un minuto después, pasó.
+- Arreglos encontrados al desplegar: la AWS CLI fallaba al mostrar la salida de SSM con un emoji en la consola de Windows (`PYTHONUTF8=1` en `_config.ps1`), y la comprobación HTTP → HTTPS de `06-verificar.ps1` ahora usa `curl.exe`.
+- Las pruebas contra la nube dejaron algunos datos de prueba de Newman en la base de RDS (por ejemplo, un cliente más).
+
 ## Fase 6: informe y sustentación (2026-12-17)
 
 - Informe: fuente en `docs/informe/INFORME.md`, PDF generado con `cd docs/informe/herramientas; npm ci; npm run build` (marked + Mermaid + Edge headless). Las tablas de pruebas salen de `MATRIZ-PRUEBAS.md` y el resumen de commits de `git log` en el momento de generar, así no se desactualizan. Lo pendiente queda resaltado en amarillo en el PDF.
@@ -136,6 +145,7 @@ docker compose down -v; docker compose up -d; npm --prefix backend run db:migrat
 - **D-26** IP elástica para que el origen de CloudFront no cambie si la instancia se reinicia; cuesta lo mismo que la IPv4 pública que tendría igual.
 - **D-27** El presupuesto mide el consumo bruto (sin créditos): con créditos incluidos marcaría 0 y nunca avisaría.
 - **D-28** El informe se escribe en Markdown y se genera el PDF con un script (no en Word): queda versionado, se regenera cuando lleguen las evidencias de la nube y las tablas no se copian a mano.
+- **D-29** Región us-east-2 en lugar de us-east-1 (DATOS.md y PROMPT.md): la SCP de la organización de la cuenta solo permite us-east-2. La plantilla arma el DNS del origen EC2 según la región.
 - **D-22** Newman queda como dependencia de desarrollo del backend, con un script que lee las credenciales de `.env`. La colección no guarda contraseñas.
 
 ## Avisos conocidos

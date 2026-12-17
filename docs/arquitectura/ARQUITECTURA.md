@@ -82,7 +82,7 @@ flowchart TB
 ```mermaid
 flowchart LR
     user["Usuario<br/>(navegador)"]
-    subgraph aws["AWS us-east-1"]
+    subgraph aws["AWS us-east-2 (Ohio)"]
         cf["CloudFront<br/>HTTPS, enrutamiento"]
         s3["S3 privado<br/>SPA React (estáticos)"]
         ec2["EC2 + Docker<br/>API NestJS :3000"]

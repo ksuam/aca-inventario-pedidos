@@ -1,0 +1,192 @@
+
+> stockpyme-backend@1.0.0 test:api
+> node scripts/newman.mjs https://d2c0o8xkpoysel.cloudfront.net/api/v1
+
+newman
+
+StockPyme API
+
+□ 01 Salud y autenticación
+└ Salud de la API
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/health [200 OK, 1.16kB, 372ms]
+  √  Estado 200
+  √  Base de datos arriba
+  √  Responde en menos de 1 s
+
+└ Login sin datos → 400
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/auth/login [400 Bad Request, 1.59kB, 118ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+  √  Detalle por campo
+
+└ Login con contraseña incorrecta → 401
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/auth/login [401 Unauthorized, 1.33kB, 302ms]
+  √  Estado 401
+  √  Cuerpo de error uniforme
+  √  Mensaje genérico (no revela si el correo existe)
+
+└ Login ADMIN
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/auth/login [200 OK, 1.51kB, 192ms]
+  √  Estado 200
+  √  Entrega token y rol ADMIN
+  √  No expone el hash de la contraseña
+
+└ Login VENDEDOR
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/auth/login [200 OK, 1.51kB, 184ms]
+  √  Estado 200
+  √  Rol VENDEDOR
+
+└ Productos sin token → 401
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/products [401 Unauthorized, 1.32kB, 135ms]
+  √  Estado 401
+  √  Cuerpo de error uniforme
+
+└ Usuario actual (/auth/me)
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/auth/me [200 OK, 1.25kB, 96ms]
+  √  Estado 200
+  √  Es el vendedor
+
+□ 02 Catálogo (ADMIN)
+└ Crear categoría
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/categories [201 Created, 1.29kB, 164ms]
+  √  Estado 201
+  √  Devuelve id
+
+└ Categoría repetida → 409
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/categories [409 Conflict, 1.34kB, 99ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ VENDEDOR crea categoría → 403
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/categories [403 Forbidden, 1.34kB, 142ms]
+  √  Estado 403
+  √  Cuerpo de error uniforme
+
+└ Crear producto con stock inicial 2
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/products [201 Created, 1.43kB, 139ms]
+  √  Estado 201
+  √  Precio como texto decimal exacto
+  √  Stock inicial registrado
+
+└ Producto con campo no permitido (stock) → 400
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/products [400 Bad Request, 1.39kB, 132ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+  √  El stock no se fija a mano
+
+└ Producto inexistente → 404
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/products/999999 [404 Not Found, 1.32kB, 100ms]
+  √  Estado 404
+  √  Cuerpo de error uniforme
+
+└ Buscar productos (paginado)
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/products?search=PM-MXRWYF6A&page=1&pageSize=10 [200 OK, 1.5kB, 144ms]
+  √  Estado 200
+  √  Formato paginado
+  √  Encuentra el producto creado
+
+└ Actualizar precio del producto
+  PATCH https://d2c0o8xkpoysel.cloudfront.net/api/v1/products/19 [200 OK, 1.43kB, 111ms]
+  √  Estado 200
+  √  Precio actualizado
+
+□ 03 Clientes y pedidos (VENDEDOR)
+└ Crear cliente
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/customers [201 Created, 1.33kB, 101ms]
+  √  Estado 201
+
+└ Crear pedido (3 unidades, stock 2)
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders [201 Created, 1.61kB, 140ms]
+  √  Estado 201
+  √  Nace PENDIENTE
+  √  El servidor calcula el total (3 × 13000)
+  √  Guarda el precio unitario del momento
+
+└ Pedido con total enviado por el cliente → 400
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders [400 Bad Request, 1.39kB, 130ms]
+  √  Estado 400
+  √  Cuerpo de error uniforme
+
+└ Confirmar sin stock suficiente → 409
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8/confirm [409 Conflict, 1.45kB, 105ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+  √  Explica el faltante
+
+└ Stock intacto tras el 409
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/products/19 [200 OK, 1.43kB, 100ms]
+  √  Estado 200
+  √  Sin cambios parciales
+
+└ Editar pedido pendiente (2 unidades)
+  PATCH https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8 [200 OK, 1.6kB, 114ms]
+  √  Estado 200
+  √  Total recalculado
+
+└ Confirmar pedido
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8/confirm [200 OK, 1.6kB, 105ms]
+  √  Estado 200
+  √  Queda CONFIRMADO
+
+└ Stock descontado a 0
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/products/19 [200 OK, 1.43kB, 115ms]
+  √  Estado 200
+  √  Stock 0
+
+└ Borrar pedido confirmado → 409
+  DELETE https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8 [409 Conflict, 1.37kB, 138ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ Entregar pedido
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8/deliver [200 OK, 1.6kB, 100ms]
+  √  Estado 200
+  √  Queda ENTREGADO
+
+└ Cancelar pedido entregado → 409
+  POST https://d2c0o8xkpoysel.cloudfront.net/api/v1/orders/8/cancel [409 Conflict, 1.35kB, 99ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+□ 04 Reglas de borrado e informes
+└ Borrar categoría con productos → 409
+  DELETE https://d2c0o8xkpoysel.cloudfront.net/api/v1/categories/7 [409 Conflict, 1.35kB, 95ms]
+  √  Estado 409
+  √  Cuerpo de error uniforme
+
+└ Borrar producto con historial (se desactiva)
+  DELETE https://d2c0o8xkpoysel.cloudfront.net/api/v1/products/19 [200 OK, 1.28kB, 104ms]
+  √  Estado 200
+  √  Se desactiva, no se borra
+
+└ Movimientos del producto
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/stock-movements?productId=19 [200 OK, 1.76kB, 99ms]
+  √  Estado 200
+  √  Entrada inicial y salida por pedido
+
+└ Resumen del panel
+  GET https://d2c0o8xkpoysel.cloudfront.net/api/v1/dashboard/summary [200 OK, 1.99kB, 275ms]
+  √  Estado 200
+  √  Trae ventas, estados y stock bajo
+
+┌─────────────────────────┬────────────────────┬───────────────────┐
+│                         │           executed │            failed │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              iterations │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│                requests │                 30 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│            test-scripts │                 30 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│      prerequest-scripts │                  1 │                 0 │
+├─────────────────────────┼────────────────────┼───────────────────┤
+│              assertions │                 69 │                 0 │
+├─────────────────────────┴────────────────────┴───────────────────┤
+│ total run duration: 6.8s                                         │
+├──────────────────────────────────────────────────────────────────┤
+│ total data received: 8.13kB (approx)                             │
+├──────────────────────────────────────────────────────────────────┤
+│ average response time: 141ms [min: 95ms, max: 372ms, s.d.: 64ms] │
+└──────────────────────────────────────────────────────────────────┘
+
+URL probada: https://d2c0o8xkpoysel.cloudfront.net/api/v1 — fallos: 0

@@ -11,6 +11,7 @@ $Template  = Join-Path $Root 'infra\cloudformation\stockpyme.yaml'
 
 $env:AWS_REGION = $Region
 $env:AWS_PAGER = ''
+$env:PYTHONUTF8 = '1'                  # la salida de SSM trae emojis; sin UTF-8 la CLI falla en Windows
 
 function Get-StackOutput([string]$Key) {
   aws cloudformation describe-stacks --stack-name $StackName `

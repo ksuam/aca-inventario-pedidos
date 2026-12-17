@@ -1,0 +1,9 @@
+# Playwright contra https://d2c0o8xkpoysel.cloudfront.net — 2026-12-17 13:51 -05:00 — e2e/auth.spec.ts, proyecto escritorio-1440
+
+Running 3 tests using 1 worker
+
+  ok 1 [escritorio-1440] › e2e\auth.spec.ts:5:3 › Inicio de sesión › valida los campos en el cliente antes de llamar a la API (1.6s)
+  ok 2 [escritorio-1440] › e2e\auth.spec.ts:23:3 › Inicio de sesión › credenciales incorrectas muestran el error de la API (1.3s)
+  ok 3 [escritorio-1440] › e2e\auth.spec.ts:31:3 › Inicio de sesión › inicia sesión, muestra el panel y cierra sesión (1.7s)
+
+  3 passed (6.4s)

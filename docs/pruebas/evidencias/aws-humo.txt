@@ -1,0 +1,7 @@
+# Prueba de humo contra https://d2c0o8xkpoysel.cloudfront.net — 2026-12-17 13:49 -05:00
+ok   /                                -> 200 text/html; charset=utf-8
+ok   /productos                       -> 200 text/html; charset=utf-8
+ok   /api/v1/health                   -> 200 application/json; charset=utf-8
+ok   /api/v1/products                 -> 401 application/json; charset=utf-8
+ok   /api/v1/no-existe                -> 404 application/json; charset=utf-8
+HTTP -> HTTPS: 301 https://d2c0o8xkpoysel.cloudfront.net/

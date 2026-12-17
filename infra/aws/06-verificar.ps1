@@ -21,8 +21,10 @@ $lines += Test-Url '/productos' 200 'text/html'              # ruta de React -> 
 $lines += Test-Url '/api/v1/health' 200 'application/json'
 $lines += Test-Url '/api/v1/products' 401 'application/json'  # el 401 de la API no se convierte en index.html
 $lines += Test-Url '/api/v1/no-existe' 404 'application/json'
-$http = Invoke-WebRequest -Uri ($site -replace '^https', 'http') -SkipHttpErrorCheck -MaximumRedirection 0
-$lines += 'HTTP -> HTTPS: {0} {1}' -f $http.StatusCode, $http.Headers['Location']
+# curl.exe (incluido en Windows): Invoke-WebRequest lanza un error ante una redirección con -MaximumRedirection 0.
+$http = curl.exe -s -o NUL -w '%{http_code} %{redirect_url}' ($site -replace '^https', 'http')
+$lines += "HTTP -> HTTPS: $http"
+Write-Host "HTTP -> HTTPS: $http" -ForegroundColor Green
 $lines | Set-Content $log -Encoding utf8
 
 # Newman con las credenciales de la nube, leídas de SSM sin mostrarlas.

@@ -86,6 +86,15 @@ Abreviaturas: **U** unitaria, **I** integración (Jest + Supertest), **P** Postm
 - **Límite de login en pruebas.** La API de Playwright sube `LOGIN_MAX_ATTEMPTS` a 1000, igual que las pruebas de integración, porque 27 escenarios inician sesión muchas veces por minuto. El límite real (5 por minuto) se comprobó a mano, y Newman corre con el valor real.
 - **Navegador.** En Windows se usa el Microsoft Edge instalado (`channel: 'msedge'`), sin descargar navegadores. En CI, Playwright instala Chromium.
 
-## Pendiente
+## Ejecución en la nube (17-dic-2026)
 
-- [PENDIENTE: ejecutar Newman y Playwright contra la URL pública de AWS cuando exista (fase 5) y guardar esa evidencia.]
+URL: <https://d2c0o8xkpoysel.cloudfront.net> (AWS us-east-2).
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Prueba de humo: SPA, ruta de React, salud de la API, 401 y 404 en JSON, HTTP → HTTPS | 6/6 ok | [`aws-humo.txt`](evidencias/aws-humo.txt) |
+| Postman + Newman | 30 peticiones, 69/69 aserciones ok | [`newman-aws.txt`](evidencias/newman-aws.txt) |
+| Playwright, suite de inicio de sesión (1440 px) | 3/3 ok | [`playwright-aws.txt`](evidencias/playwright-aws.txt) |
+| Estado de los recursos (CLI de AWS) | Pila completa, RDS sin acceso público, sin SSH | [`aws-recursos.txt`](evidencias/aws-recursos.txt) |
+
+Contra la nube solo se corre la suite de login de Playwright: las demás crean pedidos y alterarían los datos de la demostración. Un primer intento, lanzado en el mismo minuto que Newman, recibió 429 por el límite real de inicios de sesión (comportamiento esperado); repetido un minuto después pasó 3/3.

@@ -1,0 +1,76 @@
+# Recursos de AWS de StockPyme (región us-east-2) — consultado con la AWS CLI el 2026-12-17 13:52 -05:00
+
+## Pila de CloudFormation
+--------------------------------------------------------------------------
+|                             DescribeStacks                             |
++-----------------------------------+-------------------+----------------+
+|              Creada               |      Estado       |     Pila       |
++-----------------------------------+-------------------+----------------+
+|  2026-12-17T18:35:01.314000+00:00 |  CREATE_COMPLETE  |  aca-stockpyme |
++-----------------------------------+-------------------+----------------+
+-------------------------------------------------------------
+|                      DescribeStacks                       |
++-----------------+-----------------------------------------+
+|     Salida      |                  Valor                  |
++-----------------+-----------------------------------------+
+|  BucketName     |  aca-stockpyme-webbucket-toron3uux42v   |
+|  InstanceId     |  i-0c34149a2c01b04f6                    |
+|  DistributionId |  E39JH03OSKPD64                         |
+|  SiteUrl        |  https://d2c0o8xkpoysel.cloudfront.net  |
++-----------------+-----------------------------------------+
+-----------------------------------------------------------------------------------
+|                             DescribeStackResources                              |
++-----------------+----------------------+----------------------------------------+
+|     Estado      |       Logico         |                 Tipo                   |
++-----------------+----------------------+----------------------------------------+
+|  CREATE_COMPLETE|  ApiEip              |  AWS::EC2::EIP                         |
+|  CREATE_COMPLETE|  ApiInstance         |  AWS::EC2::Instance                    |
+|  CREATE_COMPLETE|  ApiSecurityGroup    |  AWS::EC2::SecurityGroup               |
+|  CREATE_COMPLETE|  Database            |  AWS::RDS::DBInstance                  |
+|  CREATE_COMPLETE|  DbSecurityGroup     |  AWS::EC2::SecurityGroup               |
+|  CREATE_COMPLETE|  DbSubnetGroup       |  AWS::RDS::DBSubnetGroup               |
+|  CREATE_COMPLETE|  Distribution        |  AWS::CloudFront::Distribution         |
+|  CREATE_COMPLETE|  InstanceProfile     |  AWS::IAM::InstanceProfile             |
+|  CREATE_COMPLETE|  InstanceRole        |  AWS::IAM::Role                        |
+|  CREATE_COMPLETE|  SpaRewriteFunction  |  AWS::CloudFront::Function             |
+|  CREATE_COMPLETE|  WebBucket           |  AWS::S3::Bucket                       |
+|  CREATE_COMPLETE|  WebBucketPolicy     |  AWS::S3::BucketPolicy                 |
+|  CREATE_COMPLETE|  WebOac              |  AWS::CloudFront::OriginAccessControl  |
++-----------------+----------------------+----------------------------------------+
+
+## Base de datos (sin acceso público)
+--------------------------------------------------------------------------------
+|                              DescribeDBInstances                             |
++---------------+----------+---------------+-----------+-----------+-----------+
+| AccesoPublico | Cifrada  |     Clase     |   Motor   |  MultiAZ  |  Version  |
++---------------+----------+---------------+-----------+-----------+-----------+
+|  False        |  True    |  db.t4g.micro |  postgres |  False    |  17.9     |
++---------------+----------+---------------+-----------+-----------+-----------+
+
+## Instancia EC2
+-------------------------------------
+|         DescribeInstances         |
++---------+------------+------------+
+| Estado  |  IMDSv2    |   Tipo     |
++---------+------------+------------+
+|  running|  required  |  t3.micro  |
++---------+------------+------------+
+
+## Reglas de entrada de los grupos de seguridad (sin SSH)
+------------------------------------------------------------------------------------
+|                              DescribeSecurityGroups                              |
++----------------------------------------------+------------------------+----------+
+|                     Grupo                    |        Origen          | Puertos  |
++----------------------------------------------+------------------------+----------+
+|  aca-stockpyme-ApiSecurityGroup-ziJJiNZXDX9V |  pl-b6a144df           |  3000    |
+|  aca-stockpyme-DbSecurityGroup-I1J3wWV0t6jk  |  sg-045e1b2ad8c26378f  |  5432    |
++----------------------------------------------+------------------------+----------+
+
+## Presupuesto
+-----------------------------------------------------------
+|                     DescribeBudgets                     |
++------------------+------------+-------------------------+
+|  IncluyeCreditos | LimiteUSD  |         Nombre          |
++------------------+------------+-------------------------+
+|  False           |  10.0      |  aca-stockpyme-mensual  |
++------------------+------------+-------------------------+

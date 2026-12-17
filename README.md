@@ -9,7 +9,7 @@ Inventario y pedidos para una ferretería pequeña (negocio ficticio). Proyecto 
 
 | Enlace | |
 |---|---|
-| Sitio en AWS | [PENDIENTE: URL de CloudFront] |
+| Sitio en AWS | <https://d2c0o8xkpoysel.cloudfront.net> (API: `/api/v1`, Swagger: `/api/docs`) |
 | Video de sustentación | [PENDIENTE: enlace de YouTube] |
 | Informe (PDF) | [`docs/informe/INFORME.pdf`](docs/informe/INFORME.pdf) |
 

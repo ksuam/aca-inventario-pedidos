@@ -61,7 +61,7 @@ Fuera de alcance: pagos, facturación electrónica, correos, varias sucursales.
 ```mermaid
 flowchart LR
     user["Usuario<br/>(navegador)"]
-    subgraph aws["AWS us-east-1"]
+    subgraph aws["AWS us-east-2 (Ohio)"]
         cf["CloudFront<br/>HTTPS, enrutamiento"]
         s3["S3 privado<br/>SPA React (estáticos)"]
         ec2["EC2 + Docker<br/>API NestJS :3000"]
@@ -278,9 +278,37 @@ Toda la infraestructura está en una plantilla de CloudFormation (`infra/cloudfo
 
 ### 5.3 Evidencias de despliegue
 
-[PENDIENTE: capturas de la consola de AWS (pila de CloudFormation, instancia EC2, base RDS privada, distribución de CloudFront y presupuesto). El despliegue requiere que Kevin inicie sesión en AWS y apruebe los recursos.]
+Desplegado el 17/12/2026 en la región **us-east-2 (Ohio)**. La cuenta pertenece a una organización de AWS cuya política (SCP) solo permite usar servicios regionales en us-east-2, así que se cambió la región prevista (us-east-1) sin cambiar los recursos ni el costo.
 
-[PENDIENTE: URL pública de CloudFront y salida de `infra/aws/06-verificar.ps1` (prueba de humo y Newman contra la nube), que se guarda en `docs/pruebas/evidencias/`.]
+**URL pública:** <https://d2c0o8xkpoysel.cloudfront.net>
+
+Estado de los recursos, consultado con la AWS CLI (`docs/pruebas/evidencias/aws-recursos.txt`):
+
+| Recurso | Estado comprobado |
+|---|---|
+| Pila de CloudFormation `aca-stockpyme` | `CREATE_COMPLETE`, 13 recursos creados |
+| RDS PostgreSQL 17.9 `db.t4g.micro` | Acceso público: **No**; almacenamiento cifrado; Single-AZ |
+| EC2 `t3.micro` | En ejecución; IMDSv2 obligatorio |
+| Grupo de seguridad de la API | Solo puerto 3000 desde la lista de prefijos de CloudFront; sin SSH |
+| Grupo de seguridad de la base | Solo puerto 5432 desde el grupo de la API |
+| Presupuesto `aca-stockpyme-mensual` | 10 USD, mide el consumo sin descontar créditos |
+
+Prueba de humo contra la URL pública (`docs/pruebas/evidencias/aws-humo.txt`):
+
+| Petición | Resultado |
+|---|---|
+| `/` y `/productos` (ruta de React) | 200 HTML |
+| `/api/v1/health` | 200 JSON, base de datos `up` (conexión TLS a RDS) |
+| `/api/v1/products` sin token | 401 JSON (el error de la API no se convierte en la página de React) |
+| `/api/v1/no-existe` | 404 JSON |
+| `http://` | 301 a `https://` |
+
+<div class="fila">
+<figure><img src="capturas/nube-01-login.png" alt="Inicio de sesión en la URL de CloudFront"><figcaption>Inicio de sesión servido por CloudFront.</figcaption></figure>
+<figure><img src="capturas/nube-02-panel.png" alt="Panel con datos de RDS"><figcaption>Panel con datos leídos de RDS a través de la API en EC2.</figcaption></figure>
+</div>
+
+[PENDIENTE (opcional): capturas de la consola de AWS tomadas por Kevin (pila de CloudFormation, RDS con "Acceso público: No", distribución de CloudFront). La evidencia de la CLI de arriba ya muestra los mismos datos.]
 
 ## 6. Serie de pruebas de validación (QA)
 
@@ -299,6 +327,7 @@ Niveles: **U** unitaria, **I** integración (Jest + Supertest + PostgreSQL real)
 - Pruebas del backend: `docs/pruebas/evidencias/jest-backend.txt`.
 - Postman/Newman (30 peticiones, 69 aserciones): `docs/pruebas/evidencias/newman-local.txt`. La colección está en `postman/StockPyme.postman_collection.json`.
 - Playwright (27 pruebas en 3 tamaños): `docs/pruebas/evidencias/playwright-local.txt`.
+- **En la nube** (https://d2c0o8xkpoysel.cloudfront.net): Newman 30 peticiones y 69 aserciones sin fallos (`newman-aws.txt`); Playwright, suite de inicio de sesión en 1440 px, 3/3 (`playwright-aws.txt`). Contra la nube no se corren las pruebas que crean pedidos, para no alterar los datos de la demostración, y allí rige el límite real de 5 inicios de sesión por minuto.
 - Integración continua: `.github/workflows/ci.yml` ejecuta lint, build, Jest, Newman y Playwright en cada cambio. Primera ejecución en GitHub Actions (17/12/2026): backend y frontend en verde, <https://github.com/ksuam/aca-inventario-pedidos/actions/runs/50123802381>.
 
 **Manejo de errores comprobado.** Las pruebas verifican, entre otros casos:
@@ -320,8 +349,8 @@ Todas las respuestas de error comparten el mismo formato JSON.
 | Recurso | Enlace |
 |---|---|
 | Repositorio Git (frontend y backend, monorepo) | <https://github.com/ksuam/aca-inventario-pedidos> |
-| Sitio desplegado en AWS (CloudFront) | [PENDIENTE: URL https://….cloudfront.net] |
-| Documentación de la API (Swagger) | [PENDIENTE: URL del sitio]/api/docs |
+| Sitio desplegado en AWS (CloudFront) | <https://d2c0o8xkpoysel.cloudfront.net> |
+| Documentación de la API (Swagger) | <https://d2c0o8xkpoysel.cloudfront.net/api/docs> |
 | Video de sustentación (YouTube, público o no listado) | [PENDIENTE: enlace del video, falta en DATOS.md] |
 
 ## 8. Conclusiones y lecciones aprendidas
@@ -346,7 +375,8 @@ Todas las respuestas de error comparten el mismo formato JSON.
 - Preparar el despliegue sacó a la luz un error que en local no aparecía: la conexión TLS a RDS esperaba el certificado como texto, pero la imagen lo traía como archivo.
 - Describir la infraestructura como código (CloudFormation) permite crearla y borrarla completa con un comando, y evita cobros por recursos olvidados.
 
-[PENDIENTE: lecciones del despliegue real en AWS, cuando se ejecute.]
+- **El despliegue real trajo sorpresas que ningún documento anunciaba.** La cuenta del Free plan solo permitía usar la región us-east-2; se detectó con consultas de solo lectura antes de crear nada, y como la plantilla calculaba la región en un solo punto, el cambio fue pequeño.
+- **Verificar en la nube encontró lo que en local no aparece:** el límite real de 5 inicios de sesión por minuto bloqueó una prueba lanzada justo después de Newman (la protección funcionaba), y un emoji en la salida de la semilla rompía la AWS CLI en la consola de Windows.
 
 ---
 
